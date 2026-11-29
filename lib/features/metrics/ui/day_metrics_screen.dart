@@ -3,6 +3,7 @@ import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/app/state/home_state.dart';
 import 'package:cat_calories/common/locator.dart';
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_top_bar.dart';
 import 'package:cat_calories/features/metrics/ui/day_metric_input_sheet.dart';
 import 'package:cat_calories/features/metrics/ui/day_metrics_cubit.dart';
@@ -96,8 +97,8 @@ class _DayMetricsViewState extends State<DayMetricsView> {
     final index = cubit.state.days.indexOf(dayOf(picked));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
-        _scroll.jumpTo((index * _rowHeight)
-            .clamp(0.0, _scroll.position.maxScrollExtent));
+        _scroll.jumpTo(
+            (index * _rowHeight).clamp(0.0, _scroll.position.maxScrollExtent));
       }
     });
   }
@@ -220,7 +221,7 @@ class _MetricCell extends StatelessWidget {
     final cubit = context.read<DayMetricsCubit>();
     final entry = state.entryFor(day, metric);
 
-    showModalBottomSheet<void>(
+    AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

@@ -1,3 +1,4 @@
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/workouts/ui/entry/number_step_field.dart';
 import 'package:cat_calories/features/workouts/ui/muscles/measurement_row.dart';
@@ -21,7 +22,7 @@ class BodyMeasurementSheet extends StatefulWidget {
   }) {
     final cubit = context.read<MusclesCubit>();
 
-    return showModalBottomSheet<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),

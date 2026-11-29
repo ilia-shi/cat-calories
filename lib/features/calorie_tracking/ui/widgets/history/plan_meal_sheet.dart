@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/widgets/planned_day_chips.dart';
 import 'package:flutter/material.dart';
@@ -30,7 +31,7 @@ class PlanMealSheet extends StatefulWidget {
     String? initialTitle,
     DateTime? fixedDay,
   }) {
-    return showModalBottomSheet<PlanMealResult>(
+    return AppBottomSheet.show<PlanMealResult>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),

@@ -1,3 +1,4 @@
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/selectable_chip.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_entry.dart';
@@ -18,7 +19,7 @@ class EntryStatusSheet extends StatefulWidget {
     required EntryStatus status,
     String? skipReason,
   }) {
-    return showModalBottomSheet<(EntryStatus, String?)>(
+    return AppBottomSheet.show<(EntryStatus, String?)>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),

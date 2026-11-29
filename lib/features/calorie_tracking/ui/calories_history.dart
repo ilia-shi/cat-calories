@@ -2,6 +2,7 @@ import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/app/state/home_state.dart';
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/calculator/calorie_calculator_sheet.dart';
 import 'package:cat_calories/common/widgets/floating_toolbar.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/calorie_record.dart';
@@ -486,8 +487,7 @@ class _AllCaloriesHistoryScreenState extends State<AllCaloriesHistoryScreen>
     _afterMealMutation('Meal marked as eaten');
   }
 
-  Future<void> _markMealNotEaten(
-      Meal meal, List<CalorieRecord> members) async {
+  Future<void> _markMealNotEaten(Meal meal, List<CalorieRecord> members) async {
     await _controller.markMealNotEaten(meal, members);
     _afterMealMutation('Meal "${meal.title}" is planned again');
   }
@@ -560,7 +560,8 @@ class _AllCaloriesHistoryScreenState extends State<AllCaloriesHistoryScreen>
     );
   }
 
-  void _applyCalculatorEdit(CalorieRecord item, CalorieCalculatorResult result) {
+  void _applyCalculatorEdit(
+      CalorieRecord item, CalorieCalculatorResult result) {
     item.value = result.calories;
     // Quick Add yields a bare calorie amount: leave the record's weight and
     // macros as they were rather than wiping them.
@@ -588,7 +589,7 @@ class _AllCaloriesHistoryScreenState extends State<AllCaloriesHistoryScreen>
   }
 
   void _showProportionalEdit(CalorieRecord item) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

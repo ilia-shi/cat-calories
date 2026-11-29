@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/color_label_dot.dart';
 import 'package:cat_calories/common/widgets/color_label_picker.dart';
@@ -60,7 +61,7 @@ class ItemOptionsSheet extends StatefulWidget {
     required VoidCallback onDelete,
     required ValueChanged<ColorLabel?> onColorLabelChanged,
   }) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       // The palette makes the sheet taller than the default 9/16 of the screen
       // on small devices, so let it size itself and scroll instead of clipping.
@@ -170,8 +171,7 @@ class _ItemOptionsSheetState extends State<ItemOptionsSheet> {
                 _OptionTile(
                   icon: item.isEaten() ? Icons.cancel : Icons.check_circle,
                   color: item.isEaten() ? Colors.orange : SuccessColor,
-                  title:
-                      item.isEaten() ? 'Mark as Not Eaten' : 'Mark as Eaten',
+                  title: item.isEaten() ? 'Mark as Not Eaten' : 'Mark as Eaten',
                   subtitle: item.isEaten()
                       ? 'Remove from today\'s total'
                       : 'Add to today\'s total',

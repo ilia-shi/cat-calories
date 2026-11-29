@@ -6,6 +6,7 @@ import 'package:cat_calories/app/state/home_state.dart';
 import 'package:cat_calories/common/locator.dart';
 import 'package:cat_calories/common/synced_folder.dart';
 import 'package:cat_calories/common/theme/theme.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/frosted_surface.dart';
 import 'package:cat_calories/features/calorie_tracking/calorie_exporter.dart';
 import 'package:cat_calories/features/calorie_tracking/llm_export_service.dart';
@@ -528,7 +529,7 @@ class _WebServerIndicatorState extends State<_WebServerIndicator> {
     final address = _webServer.address ?? 'unknown';
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       backgroundColor: isDark ? const Color(0xFF1e1e2e) : Colors.white,
       shape: const RoundedRectangleBorder(
@@ -795,7 +796,7 @@ class _SyncIndicatorState extends State<_SyncIndicator> {
   void _showConnectedMenu(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       backgroundColor: isDark ? const Color(0xFF1e1e2e) : Colors.white,
       shape: const RoundedRectangleBorder(
@@ -948,7 +949,7 @@ class _SyncIndicatorState extends State<_SyncIndicator> {
   void _showDisconnectedMenu(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       backgroundColor: isDark ? const Color(0xFF1e1e2e) : Colors.white,
       shape: const RoundedRectangleBorder(

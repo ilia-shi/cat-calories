@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/workouts/ui/catalog/catalog_edit_sheets.dart';
 import 'package:cat_calories/features/workouts/ui/picker/place_equipment_chips.dart';
@@ -22,7 +23,7 @@ class ExercisePickerSheet extends StatefulWidget {
   static Future<ExercisePick?> show(BuildContext context) {
     final cubit = context.read<WorkoutsCubit>();
 
-    return showModalBottomSheet<ExercisePick>(
+    return AppBottomSheet.show<ExercisePick>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),

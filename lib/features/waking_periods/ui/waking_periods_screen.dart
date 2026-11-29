@@ -1,6 +1,7 @@
 import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/app/state/home_state.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_top_bar.dart';
 import 'package:cat_calories_core/features/waking_periods/domain/waking_period.dart';
 import 'package:flutter/material.dart';
@@ -67,7 +68,7 @@ class _WakingPeriodsScreenState extends State<WakingPeriodsScreen> {
                   subtitle: Text(
                       '${DateFormat('MMM d, HH:mm').format(wakingPeriod.startedAt)} - ${DateFormat('MMM d, HH:mm').format(wakingPeriod.endedAt!)}'),
                   onTap: () {
-                    showModalBottomSheet<dynamic>(
+                    AppBottomSheet.show<dynamic>(
                         context: context,
                         isScrollControlled: true,
                         builder: (BuildContext context) {

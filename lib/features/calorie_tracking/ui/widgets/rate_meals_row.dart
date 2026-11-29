@@ -1,6 +1,7 @@
 import 'package:cat_calories/app/profile_resolver.dart';
 import 'package:cat_calories/common/locator.dart';
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/widgets/meal_signal_inputs.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/meal.dart';
@@ -66,7 +67,7 @@ class _RateMealsRowState extends State<RateMealsRow> {
   }
 
   Future<void> _rateMeal(Meal meal) async {
-    final saved = await showModalBottomSheet<bool>(
+    final saved = await AppBottomSheet.show<bool>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),
@@ -106,8 +107,8 @@ class _RateMealsRowState extends State<RateMealsRow> {
                 ),
               ),
               IconButton(
-                icon: Icon(Icons.close,
-                    size: 18, color: appColors.textDisabled),
+                icon:
+                    Icon(Icons.close, size: 18, color: appColors.textDisabled),
                 tooltip: 'Dismiss (won\'t ask again for these meals)',
                 onPressed: _dismissAll,
               ),
@@ -122,8 +123,8 @@ class _RateMealsRowState extends State<RateMealsRow> {
                 GestureDetector(
                   onTap: () => _rateMeal(meal),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                     decoration: ShapeDecoration(
                       color: appColors.surfaceMuted,
                       shape: AppCard.squircleBorder(

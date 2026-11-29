@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/calculator/calorie_calculator_sheet.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/calorie_record.dart';
@@ -25,7 +26,7 @@ class RecordCalculatorEditSheet extends StatelessWidget {
     required CalorieRecord item,
     required void Function(CalorieCalculatorResult result) onSave,
   }) {
-    return showModalBottomSheet<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

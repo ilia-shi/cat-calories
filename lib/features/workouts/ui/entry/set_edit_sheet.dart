@@ -1,3 +1,4 @@
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/workouts/ui/entry/set_editor.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_set.dart';
@@ -27,7 +28,7 @@ class SetEditSheet extends StatefulWidget {
     required ExerciseSet set,
     required DateTime day,
   }) {
-    return showModalBottomSheet<SetEditResult>(
+    return AppBottomSheet.show<SetEditResult>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),

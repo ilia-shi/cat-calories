@@ -1,8 +1,9 @@
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:flutter/material.dart';
 
 Future<void> showCatalogSheet(BuildContext context, Widget sheet) {
-  return showModalBottomSheet<void>(
+  return AppBottomSheet.show<void>(
     context: context,
     isScrollControlled: true,
     shape: AppCard.squircleBorder(radius: 20, bottom: false),
@@ -31,29 +32,20 @@ class CatalogSheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
-              ...fields,
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: const Text('Archived'),
-                subtitle: Text(archiveHint),
-                value: archived,
-                onChanged: onArchived,
-              ),
-              const SizedBox(height: 8),
-              FilledButton(onPressed: onSave, child: const Text('Save')),
-            ],
-          ),
+    return AppSheetBody(
+      children: [
+        Text(title, style: Theme.of(context).textTheme.titleMedium),
+        ...fields,
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: const Text('Archived'),
+          subtitle: Text(archiveHint),
+          value: archived,
+          onChanged: onArchived,
         ),
-      ),
+        const SizedBox(height: 8),
+        FilledButton(onPressed: onSave, child: const Text('Save')),
+      ],
     );
   }
 }

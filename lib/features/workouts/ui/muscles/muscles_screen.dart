@@ -1,6 +1,7 @@
 import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_state.dart';
 import 'package:cat_calories/common/locator.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_top_bar.dart';
 import 'package:cat_calories/features/workouts/ui/muscles/body_map.dart';
 import 'package:cat_calories/features/workouts/ui/muscles/body_map_data.dart';
@@ -76,7 +77,7 @@ class MusclesView extends StatelessWidget {
       return _openMuscle(context, muscles.single);
     }
 
-    return showModalBottomSheet<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Column(

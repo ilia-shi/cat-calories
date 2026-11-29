@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/calendar/calendar_data_builder.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/calendar/calendar_labels.dart';
@@ -21,7 +22,7 @@ class CalendarMetricSheet extends StatelessWidget {
     MetricCell cell,
     CalendarData data,
   ) {
-    return showModalBottomSheet<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),

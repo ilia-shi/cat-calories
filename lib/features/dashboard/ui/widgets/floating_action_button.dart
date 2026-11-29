@@ -1,5 +1,6 @@
 import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_state.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_floating_action_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,9 +17,8 @@ class HomeFloatingActionButton extends StatelessWidget {
             state is HomeFetched && state.currentWakingPeriod != null;
 
         return AppFloatingActionButton(
-          onPressed: isEnabled
-              ? () => _showCalorieInputSheet(context, state)
-              : null,
+          onPressed:
+              isEnabled ? () => _showCalorieInputSheet(context, state) : null,
           child: const Icon(Icons.add),
         );
       },
@@ -26,7 +26,7 @@ class HomeFloatingActionButton extends StatelessWidget {
   }
 
   void _showCalorieInputSheet(BuildContext context, HomeFetched state) {
-    showModalBottomSheet<void>(
+    AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

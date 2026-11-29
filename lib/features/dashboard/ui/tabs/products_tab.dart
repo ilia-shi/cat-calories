@@ -1,6 +1,7 @@
 import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/app/state/home_state.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/calorie_record.dart';
 import 'package:cat_calories_core/features/products/domain/product.dart';
 import 'package:cat_calories_core/features/waking_periods/domain/waking_period.dart';
@@ -197,7 +198,7 @@ class _ProductsTabState extends State<ProductsTab>
       return;
     }
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -263,7 +264,7 @@ class _ProductsTabState extends State<ProductsTab>
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
     final hasWakingPeriod = wakingPeriod != null;
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (bottomSheetContext) => Container(

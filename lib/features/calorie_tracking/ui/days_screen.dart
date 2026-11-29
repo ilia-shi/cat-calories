@@ -1,6 +1,7 @@
 import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/app/state/home_state.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/day_status.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/tracking_gap.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/day_calories_page.dart';
@@ -106,7 +107,7 @@ class _DayTile extends StatelessWidget {
   }
 
   void _showOptions(BuildContext context) {
-    showModalBottomSheet<dynamic>(
+    AppBottomSheet.show<dynamic>(
       context: context,
       isScrollControlled: true,
       builder: (BuildContext sheetContext) {

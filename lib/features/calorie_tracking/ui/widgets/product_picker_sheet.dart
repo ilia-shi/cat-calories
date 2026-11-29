@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories_core/features/products/domain/product.dart';
 import 'package:cat_calories_core/features/products/domain/product_repository_interface.dart';
@@ -30,10 +31,9 @@ class ProductPickerSheet extends StatefulWidget {
     required Profile profile,
   }) {
     final statusBarHeight = MediaQuery.viewPaddingOf(context).top;
-    return showModalBottomSheet<Product>(
+    return AppBottomSheet.show<Product>(
       context: context,
       isScrollControlled: true,
-      useSafeArea: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),
       builder: (_) => ProductPickerSheet(
         productsRepo: productsRepo,

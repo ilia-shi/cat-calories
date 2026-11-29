@@ -2,6 +2,7 @@ import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/app/state/home_state.dart';
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/calculator/product_weight_input_sheet.dart';
 import 'package:cat_calories/common/widgets/macro_chips.dart';
@@ -63,7 +64,7 @@ class ProductSearchField extends StatelessWidget {
       return;
     }
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

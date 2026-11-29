@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/widgets/planned_day_chips.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/calorie_record.dart';
@@ -26,7 +27,7 @@ class MoveMealDaySheet extends StatefulWidget {
     required Meal meal,
     required List<CalorieRecord> members,
   }) {
-    return showModalBottomSheet<List<DateTime?>>(
+    return AppBottomSheet.show<List<DateTime?>>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),
@@ -50,9 +51,8 @@ class _MoveMealDaySheetState extends State<MoveMealDaySheet> {
       return null;
     }
     final moving = widget.members.length - eaten.length;
-    final target = _day == null
-        ? 'no particular day'
-        : PlannedDayChips.labelFor(_day!);
+    final target =
+        _day == null ? 'no particular day' : PlannedDayChips.labelFor(_day!);
     final eatenDays = eaten.map(recordDay).toSet();
     final staying = eatenDays.length == 1
         ? 'stay on ${PlannedDayChips.labelFor(eatenDays.single)}'

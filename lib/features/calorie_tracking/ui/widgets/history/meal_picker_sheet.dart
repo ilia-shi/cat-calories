@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/calorie_record.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/meal.dart';
@@ -31,7 +32,7 @@ class MealPickerSheet extends StatefulWidget {
     required List<Meal> meals,
     required Map<String, List<CalorieRecord>> membersByMeal,
   }) {
-    return showModalBottomSheet<Meal>(
+    return AppBottomSheet.show<Meal>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),

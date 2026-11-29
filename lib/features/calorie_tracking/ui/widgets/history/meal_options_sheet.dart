@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/widgets/planned_day_chips.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/calorie_record.dart';
@@ -44,7 +45,7 @@ class MealOptionsSheet extends StatelessWidget {
     required VoidCallback onUngroup,
     required VoidCallback onDelete,
   }) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       // An uneaten meal adds a tile, pushing the sheet past the default 9/16 of
       // the screen, so let it size itself and scroll instead of clipping.

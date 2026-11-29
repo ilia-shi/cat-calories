@@ -3,6 +3,7 @@ import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/common/locator.dart';
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/app_floating_action_button.dart';
 import 'package:cat_calories/common/widgets/app_top_bar.dart';
@@ -155,7 +156,7 @@ class _MealCookingScreenState extends State<MealCookingScreen> {
   }
 
   void _adjustWeight(CalorieRecord item) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -234,7 +235,7 @@ class _MealCookingScreenState extends State<MealCookingScreen> {
       return;
     }
 
-    final result = await showModalBottomSheet<ProductWeightResult>(
+    final result = await AppBottomSheet.show<ProductWeightResult>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -283,7 +284,7 @@ class _MealCookingScreenState extends State<MealCookingScreen> {
     if (_profile == null) {
       return;
     }
-    await showModalBottomSheet<void>(
+    await AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
@@ -348,8 +349,8 @@ class _MealCookingScreenState extends State<MealCookingScreen> {
     if (_members.isEmpty) {
       return;
     }
-    final ingredientWeight = _members.fold<double>(
-        0, (sum, r) => sum + (r.weightGrams ?? 0));
+    final ingredientWeight =
+        _members.fold<double>(0, (sum, r) => sum + (r.weightGrams ?? 0));
     final prefill = meal.totalCookedWeightGrams ??
         (ingredientWeight > 0 ? ingredientWeight : null);
     final controller = TextEditingController(

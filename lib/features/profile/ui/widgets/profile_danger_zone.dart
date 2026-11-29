@@ -1,6 +1,7 @@
 import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/app/state/home_state.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories_core/features/profile/domain/profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -77,7 +78,7 @@ class ProfileDangerZone extends StatelessWidget {
   }
 
   void _showDeleteConfirmation(BuildContext context) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
@@ -188,7 +189,8 @@ class ProfileDangerZone extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: MediaQuery.of(bottomSheetContext).padding.bottom),
+              SizedBox(
+                  height: MediaQuery.of(bottomSheetContext).padding.bottom),
             ],
           ),
         ),

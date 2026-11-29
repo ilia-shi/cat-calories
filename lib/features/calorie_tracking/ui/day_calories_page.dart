@@ -1,3 +1,4 @@
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/bloc/calories_cubit.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/bloc/calories_state.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/calorie_record.dart';
@@ -60,15 +61,14 @@ class _DayCaloriesPageState extends State<DayCaloriesPage> {
             }
             if (state is CaloriesFetchSuccessState) {
               return ListView(
-                children:
-                    state.calorieItems.map((CalorieRecord calorieItem) {
+                children: state.calorieItems.map((CalorieRecord calorieItem) {
                   return ListTile(
                     title: Text('${calorieItem.value} kcal'),
                     subtitle: Text(
                       DateFormat('HH:mm').format(calorieItem.createdAt),
                     ),
                     onTap: () {
-                      showModalBottomSheet<dynamic>(
+                      AppBottomSheet.show<dynamic>(
                           context: context,
                           isScrollControlled: true,
                           builder: (BuildContext context) {
@@ -106,7 +106,7 @@ class _DayCaloriesPageState extends State<DayCaloriesPage> {
       floatingActionButton: FloatingActionButton(
         child: Icon(Icons.add),
         onPressed: () {
-          showModalBottomSheet<dynamic>(
+          AppBottomSheet.show<dynamic>(
             barrierColor: Colors.black.withValues(alpha: 0.2),
             isScrollControlled: true,
             context: context,

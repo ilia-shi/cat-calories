@@ -1,4 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
+import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/data_transfer/ui/data_transfer_cubit.dart';
 import 'package:cat_calories_core/features/data_transfer/domain/import_plan.dart';
@@ -13,7 +14,7 @@ class ImportPreviewSheet extends StatelessWidget {
 
   /// Resolves to true when the user confirmed the import.
   static Future<bool?> show(BuildContext context, ImportPreview preview) {
-    return showModalBottomSheet<bool>(
+    return AppBottomSheet.show<bool>(
       context: context,
       isScrollControlled: true,
       shape: AppCard.squircleBorder(radius: 20, bottom: false),
