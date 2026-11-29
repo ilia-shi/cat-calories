@@ -122,6 +122,22 @@ void main() {
     expect(find.text('L+R 12 × 32.5+32.5 kg'), findsNWidgets(2));
   });
 
+  testWidgets('reps and weight are labelled above their fields',
+      (tester) async {
+    await pumpEntry(tester);
+
+    expect(find.text('Reps'), findsOneWidget);
+    expect(find.text('Weight'), findsOneWidget);
+
+    await tester.tap(find.text('kg').first);
+    await tester.pump();
+
+    expect(find.text('Weight, kg'), findsOneWidget);
+    final label = tester.getRect(find.text('Reps'));
+    final field = tester.getRect(find.byType(TextField).first);
+    expect(label.bottom, lessThanOrEqualTo(field.top));
+  });
+
   testWidgets('a left set is followed by a right set', (tester) async {
     final cubit = await pumpEntry(tester);
 

@@ -53,7 +53,7 @@ class _SetEditorState extends State<SetEditor> {
           children: [
             Expanded(
               child: NumberStepField(
-                label: 'reps',
+                label: 'Reps',
                 value: _set.reps?.toDouble(),
                 step: 1,
                 integer: true,
@@ -64,7 +64,9 @@ class _SetEditorState extends State<SetEditor> {
             const SizedBox(width: 12),
             Expanded(
               child: NumberStepField(
-                label: _set.weightUnit?.key ?? '?',
+                label: _set.weightUnit == null
+                    ? 'Weight'
+                    : 'Weight, ${_set.weightUnit!.key}',
                 value: _set.weight,
                 step: step,
                 onChanged: (value) => _update(_set.copyWith(weight: value)),

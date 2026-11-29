@@ -14,7 +14,8 @@ String numberText(double? value) {
   return value.toStringAsFixed(2).replaceFirst(RegExp(r'\.?0+$'), '');
 }
 
-/// A number with − and + buttons around a text field. An empty field is null.
+/// A number with − and + buttons around a text field, its label above, so the
+/// label never covers the digits. An empty field is null.
 class NumberStepField extends StatefulWidget {
   final String label;
   final double? value;
@@ -70,41 +71,56 @@ class _NumberStepFieldState extends State<NumberStepField> {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
 
-    return DecoratedBox(
-      decoration: ShapeDecoration(
-        color: colors.surfaceSubtle,
-        shape: AppCard.squircleBorder(radius: 12),
-      ),
-      child: Row(
-        children: [
-          _StepButton(icon: Icons.remove, onTap: () => _step(-1)),
-          Expanded(
-            child: TextField(
-              controller: _controller,
-              textAlign: TextAlign.center,
-              keyboardType:
-                  TextInputType.numberWithOptions(decimal: !widget.integer),
-              onChanged: _typed,
-              style: Theme.of(context).textTheme.titleMedium,
-              decoration: InputDecoration(
-                isDense: true,
-                filled: true,
-                fillColor: Colors.transparent,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                hintText: '—',
-                suffixText: widget.label,
-                suffixStyle: TextStyle(color: colors.textSecondary),
-              ),
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 4),
+          child: Text(
+            widget.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context)
+                .textTheme
+                .labelMedium
+                ?.copyWith(color: colors.textSecondary),
           ),
-          _StepButton(icon: Icons.add, onTap: () => _step(1)),
-        ],
-      ),
+        ),
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: colors.surfaceSubtle,
+            shape: AppCard.squircleBorder(radius: 12),
+          ),
+          child: Row(
+            children: [
+              _StepButton(icon: Icons.remove, onTap: () => _step(-1)),
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  textAlign: TextAlign.center,
+                  keyboardType:
+                      TextInputType.numberWithOptions(decimal: !widget.integer),
+                  onChanged: _typed,
+                  style: Theme.of(context).textTheme.titleMedium,
+                  decoration: InputDecoration(
+                    isDense: true,
+                    filled: true,
+                    fillColor: Colors.transparent,
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    disabledBorder: InputBorder.none,
+                    errorBorder: InputBorder.none,
+                    focusedErrorBorder: InputBorder.none,
+                    hintText: '—',
+                  ),
+                ),
+              ),
+              _StepButton(icon: Icons.add, onTap: () => _step(1)),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
