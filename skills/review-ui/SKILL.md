@@ -99,6 +99,18 @@ wc -l <file>
 
 ---
 
+### 7. Status bar — nothing drawn under it
+
+```bash
+grep -n "showModalBottomSheet\|Scaffold(" <file>
+```
+
+**PASS** — sheets open with `AppBottomSheet.show(...)`; every `Scaffold` has
+`appBar: AppTopBar(...)` or wraps its body in `SafeArea`.
+**FAIL** — a direct `showModalBottomSheet` (also fails `test/common/app_bottom_sheet_test.dart`)
+or a bar-less `Scaffold` without `SafeArea`; cite the line. See rule 5 of
+`docs/ui-conventions.md`.
+
 ## Output format
 
 ```
@@ -114,6 +126,7 @@ wc -l <file>
 | Shared components | ✅ / ❌ | … |
 | Spacing symmetry | ✅ / ⚠️ WARN | … |
 | Widget size | ✅ / ⚠️ WARN | … |
+| Status bar | ✅ / ❌ | … |
 
 ### Violations
 <one line per FAIL/WARN with exact file:line and the fix>

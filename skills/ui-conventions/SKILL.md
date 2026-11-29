@@ -1,6 +1,6 @@
 ---
 name: ui-conventions
-description: Visual consistency and structure rules for building or editing Flutter UI in the Cat Calories app. Use whenever creating or changing a widget, card, sheet, button, navigation bar, or any visual component. Covers reusing the shared widget catalogue (AppCard, MacroBadges, ErrorDisplay, calculator sheets, etc.), using squircles (ContinuousRectangleBorder) instead of rounded-rectangle corners on rectangular shapes, checking spacing/curvature symmetry, and keeping widgets small (~200-line cap, split into sub-widget classes). Do NOT use for non-visual logic, data-layer, or server changes.
+description: Visual consistency and structure rules for building or editing Flutter UI in the Cat Calories app. Use whenever creating or changing a widget, card, sheet, button, navigation bar, or any visual component. Covers reusing the shared widget catalogue (AppCard, MacroBadges, ErrorDisplay, calculator sheets, etc.), using squircles (ContinuousRectangleBorder) instead of rounded-rectangle corners on rectangular shapes, checking spacing/curvature symmetry, keeping widgets small (~200-line cap, split into sub-widget classes), and never drawing under the status bar (sheets only via AppBottomSheet.show). Do NOT use for non-visual logic, data-layer, or server changes.
 ---
 
 # UI conventions
@@ -17,6 +17,7 @@ exists in `lib/common/widgets/`. Common mappings:
 | If you're building… | Use this instead |
 |---|---|
 | Card / elevated surface | `AppCard` (`common/widgets/app_card.dart`) |
+| Modal bottom sheet | `AppBottomSheet.show(...)` + `AppSheetBody` (`common/widgets/app_bottom_sheet.dart`) — never `showModalBottomSheet` |
 | The squircle shape on any rectangular surface | `AppCard.squircleBorder(radius:)` |
 | P/F/C macro indicators | `MacroCircle` / `MacroBadge` / `MacroBadgesRow` |
 | Progress rendering | `ProgressPainter` |
@@ -79,6 +80,17 @@ Widget _buildIndicatorCard({...}) { ... }
 `_Foo` classes in the same file; once the file is large, move them to
 `lib/features/<feature>/ui/widgets/`.
 
+## Rule 5 — Never draw under the status bar
+
+- Screens: `Scaffold(appBar: AppTopBar(...))`; a `Scaffold` without an app bar wraps
+  its body in `SafeArea`.
+- Sheets: open with `AppBottomSheet.show(...)` only. A direct `showModalBottomSheet`
+  fails `test/common/app_bottom_sheet_test.dart`. A `SafeArea` inside a sheet does not
+  protect the top (the route strips the inset), and `useSafeArea` alone breaks on
+  Android devices that drop the inset when the keyboard opens; `AppBottomSheet.show`
+  caps the height below the status bar measured before opening.
+- Form sheet bodies: `AppSheetBody` (keyboard inset, gesture bar, scroll).
+
 ## Final checklist — answer before claiming the widget done
 
 - [ ] No hand-rolled duplicate of a shared component from Rule 1's table.
@@ -86,6 +98,7 @@ Widget _buildIndicatorCard({...}) { ... }
 - [ ] Colours via `AppColors.of(context)`, not hard-coded greys.
 - [ ] Symmetric padding; nested shapes have uniform gaps + concentric corners.
 - [ ] Each widget class is under ~200 lines (or sub-widgets already extracted).
+- [ ] Nothing overlaps the status bar: sheets via `AppBottomSheet.show`, screens via `AppTopBar` or `SafeArea`.
 - [ ] `flutter analyze` is clean.
 
 For a mechanical grep-driven audit of a finished widget, use the `review-ui` skill.

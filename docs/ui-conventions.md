@@ -2,7 +2,8 @@
 
 Visual consistency rules for the Flutter app (`lib/`). Apply these whenever you build
 or edit a widget. Three rules: **reuse shared components**, **squircles not rounded
-rectangles**, and **check symmetry**.
+rectangles**, **check symmetry**, keep widgets small, and **never draw under the status
+bar**.
 
 ## 1. Reuse the shared components
 
@@ -13,6 +14,7 @@ extend what exists instead of re-implementing. The shared catalogue:
 |-----------|------|---------|
 | `AppCard` | `common/widgets/app_card.dart` | **Any card / elevated surface.** Handles squircle shape, shadow, optional `onTap`, gradient, `emphasized`. Don't hand-roll a `Container` + `BoxDecoration` card. |
 | `AppTopBar`, `AppTopBarAction`, `AppTopBarTextAction` | `common/widgets/app_top_bar.dart` | **Every screen's app bar.** Flat transparent bar, squircle back button (auto-shown when the route can pop), centred title, squircle pill actions. Never pass a bare `AppBar` to `Scaffold.appBar`. |
+| `AppBottomSheet.show(...)`, `AppSheetBody` | `common/widgets/app_bottom_sheet.dart` | **Every modal bottom sheet.** `show` takes the same parameters as `showModalBottomSheet` and keeps the sheet below the status bar; `AppSheetBody` is the body of a form sheet (keyboard inset, gesture bar, scroll, 20 padding). See rule 5. |
 | `AppCard.squircleBorder(...)` | same | The squircle `ShapeBorder` helper — reuse it for *any* rectangular surface (sheets, pills, bars), not just cards. See rule 2. |
 | `MacroCircle`, `MacroBadge`, `MacroBadgesRow` | `common/widgets/macro_chips.dart` | Protein/Fat/Carb indicators (the P/F/C circles + gram values). |
 | `ProgressPainter` | `common/widgets/progress_bar.dart` | Custom progress rendering. |
@@ -176,6 +178,29 @@ classes.
 
 200 is a guideline, not a hard gate — cohesion matters more than the exact count — but
 treat crossing it as a prompt to ask "what sub-widget is hiding in here?"
+
+## 5. Never draw under the status bar
+
+Nothing the app draws may overlap the status bar (the clock and icons at the top of an
+Android phone).
+
+- **A screen** gets its top inset from `Scaffold` with `appBar: AppTopBar(...)`. A
+  `Scaffold` without an app bar must wrap its body in `SafeArea`.
+- **A modal bottom sheet** is opened with `AppBottomSheet.show(...)`, never with
+  `showModalBottomSheet` directly; `test/common/app_bottom_sheet_test.dart` fails on any
+  direct call under `lib/`. A sheet with `isScrollControlled: true` grows with its
+  content up to the whole screen, and the route removes the top inset from the sheet's
+  `MediaQuery`, so a `SafeArea` *inside* the sheet does not help: the exercise sheet
+  with its body map slid under the clock this way. Some Android devices also report a
+  zero top inset once the keyboard opens, so `useSafeArea: true` alone is not enough.
+  `AppBottomSheet.show` measures the status bar before the sheet opens and caps the
+  sheet's height below it.
+- **A full-height sheet body** handles the bottom itself: use `AppSheetBody`, or pad by
+  `MediaQuery.viewInsetsOf(context).bottom` and wrap in `SafeArea(top: false)`.
+
+A widget test for a tall screen or sheet should set
+`tester.view.padding` and `tester.view.viewPadding` to a non-zero top inset and check
+the top of the content is below it, as `app_bottom_sheet_test.dart` does.
 
 ## Verify
 

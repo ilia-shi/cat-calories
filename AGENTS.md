@@ -37,8 +37,9 @@ OpenCode already gets them from `skills/` through the `.opencode/skill` symlink.
   crosses features/layers. It documents the `import_lint` boundaries.
 - **UI conventions** → [docs/ui-conventions.md](docs/ui-conventions.md). Read before
   building or editing any widget: reuse shared components, use squircles (not rounded
-  rectangles) on rectangular shapes, check spacing/curvature symmetry, and keep widgets
-  small (~200-line cap, split into sub-widget classes).
+  rectangles) on rectangular shapes, check spacing/curvature symmetry, keep widgets
+  small (~200-line cap, split into sub-widget classes), and never draw under the status
+  bar: open every bottom sheet with `AppBottomSheet.show`, not `showModalBottomSheet`.
 - **Testing & verification** → [docs/testing.md](docs/testing.md). What to run for a
   given change; note that `make test` does not run package-level unit tests.
 - **Server specifics** → [packages/server/CLAUDE.md](packages/server/CLAUDE.md)
