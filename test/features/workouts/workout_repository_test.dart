@@ -1,5 +1,6 @@
 import 'package:cat_calories/database/migrations/v001_initial_schema.dart';
 import 'package:cat_calories/database/migrations/v021_add_workouts.dart';
+import 'package:cat_calories/database/migrations/v022_add_muscle_load.dart';
 import 'package:cat_calories/features/workouts/data/sqlite/workout_record_repository.dart';
 import 'package:cat_calories/features/workouts/data/workout_record_sync_repository.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise.dart';
@@ -45,12 +46,14 @@ void main() {
 
   tearDown(() async => db.close());
 
-  test('a fresh install and v021 build the same tables and indexes', () async {
+  test('a fresh install and v021 + v022 build the same tables and indexes',
+      () async {
     const tables = [
       'workout_places',
       'exercises',
       'equipment',
       'exercise_entries',
+      'body_measurements',
     ];
     Future<List<Object?>> schema(Database database) async {
       final result = <Object?>[];
@@ -73,6 +76,7 @@ void main() {
       await upgraded.execute('DROP TABLE IF EXISTS $table');
     }
     await V021AddWorkouts().up(upgraded);
+    await V022AddMuscleLoad().up(upgraded);
 
     expect(await schema(upgraded), await schema(db));
   });

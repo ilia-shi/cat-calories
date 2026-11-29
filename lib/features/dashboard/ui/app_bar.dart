@@ -15,6 +15,7 @@ import 'package:cat_calories/features/calorie_tracking/ui/days_screen.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/tracking_gaps_screen.dart';
 import 'package:cat_calories/features/dashboard/ui/widgets/product_search_field.dart';
 import 'package:cat_calories/features/embedded_server/embedded_server_service.dart';
+import 'package:cat_calories/features/workouts/ui/muscles/muscles_screen.dart';
 import 'package:cat_calories/features/workouts/ui/workouts_screen.dart';
 import 'package:cat_calories/features/metrics/ui/day_metrics_screen.dart';
 import 'package:cat_calories/features/products/ui/categories_screen.dart';
@@ -127,6 +128,13 @@ class _HomeToolbar extends StatelessWidget {
           title: Text('Workouts'),
         ),
       ),
+      const PopupMenuItem<String>(
+        value: 'muscles',
+        child: ListTile(
+          leading: Icon(Icons.accessibility_new_outlined),
+          title: Text('Muscles'),
+        ),
+      ),
       const PopupMenuDivider(),
       const PopupMenuItem<String>(
         value: 'calories',
@@ -167,6 +175,7 @@ class _HomeToolbar extends StatelessWidget {
       'tracking_gaps': () => const TrackingGapsScreen(),
       'metrics': () => const DayMetricsScreen(),
       'workouts': () => const WorkoutsScreen(),
+      'muscles': () => const MusclesScreen(),
       'periods': () => WakingPeriodsScreen(),
       'categories': () => const ProductCategoriesScreen(),
     };

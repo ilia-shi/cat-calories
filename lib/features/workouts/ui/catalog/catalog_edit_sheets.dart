@@ -1,6 +1,8 @@
 import 'package:cat_calories/features/workouts/ui/catalog/catalog_sheet_frame.dart';
+import 'package:cat_calories/features/workouts/ui/muscles/muscle_tagger.dart';
 import 'package:cat_calories/features/workouts/ui/workouts_cubit.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise.dart';
+import 'package:cat_calories_core/features/workouts/domain/muscle_group.dart';
 import 'package:cat_calories_core/features/workouts/domain/workout_place.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,6 +34,7 @@ class _ExerciseEditSheetState extends State<ExerciseEditSheet> {
   late final _link =
       TextEditingController(text: widget.exercise.referenceUrl ?? '');
   late bool _archived = widget.exercise.isArchived;
+  late List<ExerciseMuscle> _muscles = widget.exercise.muscles;
 
   @override
   void dispose() {
@@ -45,13 +48,16 @@ class _ExerciseEditSheetState extends State<ExerciseEditSheet> {
     if (_name.text.trim().isEmpty) {
       return;
     }
-    await context.read<WorkoutsCubit>().saveExercise(widget.exercise.edited(
+    final now = DateTime.now();
+    await context.read<WorkoutsCubit>().saveExercise(widget.exercise
+        .edited(
           name: _name.text,
           techniqueNote: _technique.text,
           referenceUrl: _link.text,
           archived: _archived,
-          now: DateTime.now(),
-        ));
+          now: now,
+        )
+        .withMuscles(_muscles, now));
     if (mounted) {
       Navigator.pop(context);
     }
@@ -74,6 +80,10 @@ class _ExerciseEditSheetState extends State<ExerciseEditSheet> {
           maxLines: 4,
         ),
         CatalogTextField(controller: _link, label: 'Reference link'),
+        MuscleTagger(
+          muscles: _muscles,
+          onChanged: (muscles) => _muscles = muscles,
+        ),
       ],
     );
   }

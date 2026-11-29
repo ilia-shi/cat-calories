@@ -27,6 +27,7 @@ dependencies:
   http: ^1.2.2
   connectivity_plus: ^6.1.1
   file_picker: ^11.0.2
+  path_drawing: ^1.0.1
 
 dev_dependencies:
   flutter_test:
@@ -42,6 +43,7 @@ flutter:
 
   assets:
     - images/cats/
+    - assets/body_map/
     - web/dist/
     - web/dist/assets/
 

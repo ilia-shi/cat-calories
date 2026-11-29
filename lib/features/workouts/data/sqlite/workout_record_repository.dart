@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cat_calories/database/database_client.dart';
+import 'package:cat_calories_core/features/workouts/domain/body_measurement.dart';
 import 'package:cat_calories_core/features/workouts/domain/equipment.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_entry.dart';
@@ -81,10 +82,35 @@ class WorkoutPlaceRepository extends WorkoutRecordRepository<WorkoutPlace>
       : super(db, 'workout_places', WorkoutPlace.fromJson);
 }
 
+/// Muscles live in the `muscles_json` column; the record's JSON has them as
+/// `muscles`.
 class ExerciseRepository extends WorkoutRecordRepository<Exercise>
     implements ExerciseRepositoryInterface {
   ExerciseRepository(DatabaseClient db)
       : super(db, 'exercises', Exercise.fromJson);
+
+  @override
+  Exercise fromRow(Map<String, dynamic> row) {
+    final json = Map<String, dynamic>.from(row)
+      ..['muscles'] = jsonDecode(row['muscles_json'] as String? ?? '[]')
+      ..remove('muscles_json');
+
+    return Exercise.fromJson(json);
+  }
+
+  @override
+  Map<String, dynamic> toRow(Exercise record) {
+    final json = record.toJson();
+    json['muscles_json'] = jsonEncode(json.remove('muscles'));
+
+    return json;
+  }
+}
+
+class BodyMeasurementRepository extends WorkoutRecordRepository<BodyMeasurement>
+    implements BodyMeasurementRepositoryInterface {
+  BodyMeasurementRepository(DatabaseClient db)
+      : super(db, 'body_measurements', BodyMeasurement.fromJson);
 }
 
 class EquipmentRepository extends WorkoutRecordRepository<Equipment>

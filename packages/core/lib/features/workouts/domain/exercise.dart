@@ -1,3 +1,4 @@
+import 'package:cat_calories_core/features/workouts/domain/muscle_group.dart';
 import 'package:cat_calories_core/features/workouts/domain/workout_record.dart';
 
 /// A movement in the catalog, such as "Lat pulldown, reverse grip". The same
@@ -11,6 +12,9 @@ final class Exercise implements WorkoutRecord {
   final String name;
   final String? techniqueNote;
   final String? referenceUrl;
+
+  /// Optional; an untagged exercise counts as "no muscle group".
+  final List<ExerciseMuscle> muscles;
   final DateTime? archivedAt;
   @override
   final DateTime createdAt;
@@ -25,6 +29,7 @@ final class Exercise implements WorkoutRecord {
     required this.name,
     this.techniqueNote,
     this.referenceUrl,
+    this.muscles = const [],
     this.archivedAt,
     required this.createdAt,
     required this.updatedAt,
@@ -50,6 +55,10 @@ final class Exercise implements WorkoutRecord {
         name: json['name'] ?? '',
         techniqueNote: json['technique_note'],
         referenceUrl: json['reference_url'],
+        muscles: [
+          for (final muscle in (json['muscles'] as List?) ?? const [])
+            ExerciseMuscle.fromJson(Map<String, dynamic>.from(muscle as Map)),
+        ],
         archivedAt: dateOrNull(json['archived_at']),
         createdAt: dateFrom(json['created_at']),
         updatedAt: dateFrom(json['updated_at']),
@@ -63,6 +72,7 @@ final class Exercise implements WorkoutRecord {
         'name': name,
         'technique_note': techniqueNote,
         'reference_url': referenceUrl,
+        'muscles': [for (final muscle in muscles) muscle.toJson()],
         'archived_at': millisOrNull(archivedAt),
         'created_at': createdAt.millisecondsSinceEpoch,
         'updated_at': updatedAt.millisecondsSinceEpoch,
@@ -84,9 +94,37 @@ final class Exercise implements WorkoutRecord {
         name: name.trim(),
         techniqueNote: blankToNull(techniqueNote),
         referenceUrl: blankToNull(referenceUrl),
+        muscles: muscles,
         archivedAt: archived ? (archivedAt ?? now) : null,
         createdAt: createdAt,
         updatedAt: now,
         deletedAt: deletedAt,
       );
+
+  Exercise withMuscles(List<ExerciseMuscle> muscles, DateTime now) => Exercise(
+        id: id,
+        profileId: profileId,
+        name: name,
+        techniqueNote: techniqueNote,
+        referenceUrl: referenceUrl,
+        muscles: muscles,
+        archivedAt: archivedAt,
+        createdAt: createdAt,
+        updatedAt: now,
+        deletedAt: deletedAt,
+      );
+
+  /// The role of [muscle] in this exercise, or null when it is not tagged.
+  MuscleRole? roleOf(MuscleGroup muscle) {
+    for (final tagged in muscles) {
+      if (tagged.muscleKey == muscle.key) {
+        return tagged.role;
+      }
+    }
+
+    return null;
+  }
+
+  /// Known muscles only.
+  bool get hasKnownMuscles => muscles.any((tagged) => tagged.muscle != null);
 }

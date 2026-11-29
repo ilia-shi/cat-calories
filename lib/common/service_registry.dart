@@ -60,6 +60,8 @@ void registerServices() {
       () => EquipmentRepository(locator.get<DatabaseClient>()));
   locator.registerLazySingleton<ExerciseEntryRepositoryInterface>(
       () => ExerciseEntryRepository(locator.get<DatabaseClient>()));
+  locator.registerLazySingleton<BodyMeasurementRepositoryInterface>(
+      () => BodyMeasurementRepository(locator.get<DatabaseClient>()));
   locator.registerLazySingleton<ProfileRepositoryInterface>(
     () => ProfileRepository(locator.get<DatabaseClient>()),
   );
@@ -127,6 +129,11 @@ void registerServices() {
       exerciseEntrySyncAdapter(),
       WorkoutRecordSyncRepository(
           locator.get<ExerciseEntryRepositoryInterface>()),
+    );
+    registry.register(
+      bodyMeasurementSyncAdapter(),
+      WorkoutRecordSyncRepository(
+          locator.get<BodyMeasurementRepositoryInterface>()),
     );
     // Register more entity types here:
     // registry.register(ProductSyncAdapter(), ProductSyncRepository(...));

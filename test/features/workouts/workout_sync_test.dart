@@ -10,9 +10,11 @@ import 'package:cat_calories_core/features/profile/domain/profile_repository_int
 import 'package:cat_calories_core/features/sync/domain/scoped_server_link_repository.dart';
 import 'package:cat_calories_core/features/sync/domain/sync_server_repository.dart';
 import 'package:cat_calories_core/features/sync/sync_adapter.dart';
+import 'package:cat_calories_core/features/workouts/domain/body_measurement.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_entry.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_set.dart';
+import 'package:cat_calories_core/features/workouts/domain/muscle_group.dart';
 import 'package:cat_calories_core/features/workouts/sync/workout_sync_adapters.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -61,9 +63,11 @@ class _Phone {
   final Database db;
   final ExerciseEntryRepository entries;
   final ExerciseRepository exercises;
+  final BodyMeasurementRepository measurements;
   final Syncer syncer;
 
-  _Phone._(this.support, this.db, this.entries, this.exercises, this.syncer);
+  _Phone._(this.support, this.db, this.entries, this.exercises,
+      this.measurements, this.syncer);
 
   static Future<_Phone> create(
       Directory base, String name, String profile) async {
@@ -74,16 +78,20 @@ class _Phone {
     await V001InitialSchema().up(db);
     final entries = ExerciseEntryRepository(TestDatabaseClient(db));
     final exercises = ExerciseRepository(TestDatabaseClient(db));
+    final measurements = BodyMeasurementRepository(TestDatabaseClient(db));
     final registry = SyncAdapterRegistry()
       ..register(exerciseSyncAdapter(), WorkoutRecordSyncRepository(exercises))
       ..register(
-          exerciseEntrySyncAdapter(), WorkoutRecordSyncRepository(entries));
+          exerciseEntrySyncAdapter(), WorkoutRecordSyncRepository(entries))
+      ..register(bodyMeasurementSyncAdapter(),
+          WorkoutRecordSyncRepository(measurements));
 
     return _Phone._(
       support,
       db,
       entries,
       exercises,
+      measurements,
       Syncer(
         serverRepo: _UnusedServers(),
         credentialsRepo: _UnusedCredentials(),
@@ -203,5 +211,50 @@ void main() {
     await sync(tablet);
 
     expect(await tablet.entries.findAll(), isEmpty);
+  });
+
+  test('two phones measuring one day keep the later value', () async {
+    final phone = await _Phone.create(temp, 'phone', 'p1');
+    final tablet = await _Phone.create(temp, 'tablet', 'p1');
+    addTearDown(phone.db.close);
+    addTearDown(tablet.db.close);
+
+    BodyMeasurement waist(double value, DateTime now) => BodyMeasurement.create(
+          profileId: 'p1',
+          kind: BodyMeasurementKind.waist,
+          side: null,
+          day: DateTime(2026, 11, 29),
+          value: value,
+          now: now,
+        );
+    await phone.measurements.save(waist(91, DateTime(2026, 11, 29, 8)));
+    await tablet.measurements.save(waist(90.5, DateTime(2026, 11, 29, 9)));
+
+    await sync(phone);
+    await sync(tablet);
+    await sync(phone);
+
+    for (final device in [phone, tablet]) {
+      final rows = await device.measurements.fetchByProfile('p1');
+      expect(rows.single.value, 90.5);
+    }
+  });
+
+  test('exercise muscles reach the other phone', () async {
+    final phone = await _Phone.create(temp, 'phone', 'p1');
+    final tablet = await _Phone.create(temp, 'tablet', 'p1');
+    addTearDown(phone.db.close);
+    addTearDown(tablet.db.close);
+
+    await phone.exercises.save(
+        Exercise.create(profileId: 'p1', name: 'Curl', now: DateTime(2026))
+            .withMuscles([
+      ExerciseMuscle.of(MuscleGroup.biceps, MuscleRole.primary),
+    ], DateTime(2026)));
+    await sync(phone);
+    await sync(tablet);
+
+    final pulled = (await tablet.exercises.fetchByProfile('p1')).single;
+    expect(pulled.roleOf(MuscleGroup.biceps), MuscleRole.primary);
   });
 }

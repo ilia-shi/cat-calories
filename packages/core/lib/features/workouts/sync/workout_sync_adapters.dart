@@ -1,4 +1,5 @@
 import 'package:cat_calories_core/features/sync/sync_adapter.dart';
+import 'package:cat_calories_core/features/workouts/domain/body_measurement.dart';
 import 'package:cat_calories_core/features/workouts/domain/equipment.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_entry.dart';
@@ -41,3 +42,6 @@ WorkoutRecordSyncAdapter<Equipment> equipmentSyncAdapter() =>
 
 WorkoutRecordSyncAdapter<ExerciseEntry> exerciseEntrySyncAdapter() =>
     WorkoutRecordSyncAdapter('exercise_entry', ExerciseEntry.fromJson);
+
+WorkoutRecordSyncAdapter<BodyMeasurement> bodyMeasurementSyncAdapter() =>
+    WorkoutRecordSyncAdapter('body_measurement', BodyMeasurement.fromJson);

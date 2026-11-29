@@ -1,3 +1,4 @@
+import 'package:cat_calories_core/features/workouts/domain/body_measurement.dart';
 import 'package:cat_calories_core/features/workouts/domain/equipment.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_entry.dart';
@@ -45,3 +46,6 @@ abstract interface class ExerciseEntryRepositoryInterface
   /// The latest entry of the profile, used to pre-select a place.
   Future<ExerciseEntry?> findLatest(String profileId);
 }
+
+abstract interface class BodyMeasurementRepositoryInterface
+    implements WorkoutRecordRepositoryInterface<BodyMeasurement> {}

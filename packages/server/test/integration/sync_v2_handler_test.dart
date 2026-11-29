@@ -477,6 +477,41 @@ void main() {
       expect(tables(), before);
     });
 
+    test('a body_measurement entry stays in the sync log only', () async {
+      List<String> tables() => db
+          .select("SELECT name FROM sqlite_master WHERE type = 'table'")
+          .map((row) => row['name'] as String)
+          .toList();
+      final before = tables();
+
+      final pushed = await http.post(
+        Uri.parse('$baseUrl/api/v1/sync/push'),
+        headers: authHeaders(),
+        body: jsonEncode({
+          'idempotency_key': 'k-body-measurement',
+          'entity_type': 'body_measurement',
+          'entries': [
+            {
+              'entity_id': 'b1', 'version': 1, 'hlc': '2026-11-29T08:00:00.000Z',
+              'is_deleted': false, 'scope': 's',
+              'payload': {'id': 'b1', 'profile_id': 's', 'kind': 'waist', 'side': null, 'day': '2026-11-29', 'value': 90.5, 'note': null, 'created_at': 1000, 'updated_at': 1000, 'deleted_at': null},
+            },
+          ],
+        }),
+      );
+      expect(pushed.statusCode, 200);
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/v1/sync/pull?entity_type=body_measurement&since=&limit=100'),
+        headers: authHeaders(),
+      );
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      final entries = body['entries'] as List;
+
+      expect(entries.single['payload']['value'], 90.5);
+      expect(tables(), before);
+    });
+
     test('pagination with limit', () async {
       // Push 3 entries
       await http.post(

@@ -77,8 +77,8 @@ weekly totals for the last 8 windows, and the latest linked measurement with its
 over the same 8 windows.
 
 #### Scenario: Linked measurement shown
-- **WHEN** upper arm was measured 8 weeks ago at 31.0 cm and yesterday at 31.8 cm
-- **THEN** the biceps and triceps rows show `31.8 cm (+0.8)`
+- **WHEN** the left upper arm was measured 8 weeks ago at 31.0 cm and yesterday at 31.8 cm
+- **THEN** the biceps and triceps rows show `L 31.8 cm (+0.8)`, a per-side kind naming its side
 
 #### Scenario: No measurement
 - **WHEN** a muscle's linked kind was never measured
