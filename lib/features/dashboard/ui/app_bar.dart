@@ -14,6 +14,7 @@ import 'package:cat_calories/features/calorie_tracking/ui/llm_export_settings_sc
 import 'package:cat_calories/features/calorie_tracking/ui/days_screen.dart';
 import 'package:cat_calories/features/calorie_tracking/ui/tracking_gaps_screen.dart';
 import 'package:cat_calories/features/dashboard/ui/widgets/product_search_field.dart';
+import 'package:cat_calories/features/data_transfer/ui/data_transfer_screen.dart';
 import 'package:cat_calories/features/embedded_server/embedded_server_service.dart';
 import 'package:cat_calories/features/workouts/ui/muscles/muscles_screen.dart';
 import 'package:cat_calories/features/workouts/ui/workouts_screen.dart';
@@ -99,6 +100,13 @@ class _HomeToolbar extends StatelessWidget {
           title: Text('LLM export settings'),
         ),
       ),
+      const PopupMenuItem<String>(
+        value: 'data_transfer',
+        child: ListTile(
+          leading: Icon(Icons.import_export),
+          title: Text('Import / export'),
+        ),
+      ),
       const PopupMenuDivider(),
       const PopupMenuItem<String>(
         value: 'categories',
@@ -176,6 +184,7 @@ class _HomeToolbar extends StatelessWidget {
       'metrics': () => const DayMetricsScreen(),
       'workouts': () => const WorkoutsScreen(),
       'muscles': () => const MusclesScreen(),
+      'data_transfer': () => const DataTransferScreen(),
       'periods': () => WakingPeriodsScreen(),
       'categories': () => const ProductCategoriesScreen(),
     };

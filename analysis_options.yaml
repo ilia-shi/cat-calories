@@ -129,3 +129,8 @@ import_lint:
       target: "package:cat_calories/features/workouts/**"
       from: "package:cat_calories/features/**"
       except: ["package:cat_calories/features/workouts/**"]
+
+    data_transfer_isolation:
+      target: "package:cat_calories/features/data_transfer/**"
+      from: "package:cat_calories/features/**"
+      except: ["package:cat_calories/features/data_transfer/**"]
