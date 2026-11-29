@@ -10,6 +10,10 @@ import 'package:cat_calories/features/calorie_tracking/data/tracking_gap_sync_re
 import 'package:cat_calories/features/metrics/data/day_metric_sync_repository.dart';
 import 'package:cat_calories/features/metrics/data/sqlite/day_metric_repository.dart';
 import 'package:cat_calories/features/calorie_tracking/llm_export_service.dart';
+import 'package:cat_calories/features/workouts/data/sqlite/workout_record_repository.dart';
+import 'package:cat_calories/features/workouts/data/workout_record_sync_repository.dart';
+import 'package:cat_calories_core/features/workouts/domain/workout_repository_interfaces.dart';
+import 'package:cat_calories_core/features/workouts/sync/workout_sync_adapters.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/tracking_gap_repository_interface.dart';
 import 'package:cat_calories_core/features/calorie_tracking/sync/meal_sync_adapter.dart';
 import 'package:cat_calories_core/features/calorie_tracking/sync/tracking_gap_sync_adapter.dart';
@@ -48,6 +52,14 @@ void registerServices() {
       () => TrackingGapRepository(locator.get<DatabaseClient>()));
   locator.registerLazySingleton<DayMetricRepositoryInterface>(
       () => DayMetricRepository(locator.get<DatabaseClient>()));
+  locator.registerLazySingleton<WorkoutPlaceRepositoryInterface>(
+      () => WorkoutPlaceRepository(locator.get<DatabaseClient>()));
+  locator.registerLazySingleton<ExerciseRepositoryInterface>(
+      () => ExerciseRepository(locator.get<DatabaseClient>()));
+  locator.registerLazySingleton<EquipmentRepositoryInterface>(
+      () => EquipmentRepository(locator.get<DatabaseClient>()));
+  locator.registerLazySingleton<ExerciseEntryRepositoryInterface>(
+      () => ExerciseEntryRepository(locator.get<DatabaseClient>()));
   locator.registerLazySingleton<ProfileRepositoryInterface>(
     () => ProfileRepository(locator.get<DatabaseClient>()),
   );
@@ -97,6 +109,24 @@ void registerServices() {
     registry.register(
       DayMetricSyncAdapter(),
       DayMetricSyncRepository(locator.get<DayMetricRepositoryInterface>()),
+    );
+    registry.register(
+      workoutPlaceSyncAdapter(),
+      WorkoutRecordSyncRepository(
+          locator.get<WorkoutPlaceRepositoryInterface>()),
+    );
+    registry.register(
+      exerciseSyncAdapter(),
+      WorkoutRecordSyncRepository(locator.get<ExerciseRepositoryInterface>()),
+    );
+    registry.register(
+      equipmentSyncAdapter(),
+      WorkoutRecordSyncRepository(locator.get<EquipmentRepositoryInterface>()),
+    );
+    registry.register(
+      exerciseEntrySyncAdapter(),
+      WorkoutRecordSyncRepository(
+          locator.get<ExerciseEntryRepositoryInterface>()),
     );
     // Register more entity types here:
     // registry.register(ProductSyncAdapter(), ProductSyncRepository(...));

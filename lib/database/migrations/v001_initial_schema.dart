@@ -1,5 +1,6 @@
 import 'package:sqflite/sqflite.dart';
 import 'package:cat_calories/database/migrations/migration.dart';
+import 'package:cat_calories/database/migrations/v021_add_workouts.dart';
 
 class V001InitialSchema extends Migration {
   @override
@@ -160,6 +161,10 @@ class V001InitialSchema extends Migration {
     await db.execute(
         'CREATE INDEX day_metric_entries_profile_day_idx '
         'ON day_metric_entries(profile_id, day)');
+
+    for (final statement in V021AddWorkouts.statements) {
+      await db.execute(statement);
+    }
 
     await db.execute(
         'CREATE INDEX calorie_items_record_day_idx ON calorie_items(record_day)');

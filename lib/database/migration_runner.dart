@@ -20,9 +20,10 @@ import 'package:cat_calories/database/migrations/v017_backfill_day_key.dart';
 import 'package:cat_calories/database/migrations/v018_rename_record_day.dart';
 import 'package:cat_calories/database/migrations/v019_add_tracking_gaps.dart';
 import 'package:cat_calories/database/migrations/v020_add_day_metrics.dart';
+import 'package:cat_calories/database/migrations/v021_add_workouts.dart';
 
 class MigrationRunner {
-  static const currentVersion = 20;
+  static const currentVersion = 21;
 
   static final List<Migration> _migrations = [
     V002AddNutritionColumns(),
@@ -44,6 +45,7 @@ class MigrationRunner {
     V018RenameRecordDay(),
     V019AddTrackingGaps(),
     V020AddDayMetrics(),
+    V021AddWorkouts(),
   ];
 
   Future<void> onCreate(Database db, int version) async {

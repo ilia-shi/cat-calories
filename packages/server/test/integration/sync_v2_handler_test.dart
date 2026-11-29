@@ -442,6 +442,41 @@ void main() {
       expect(tables(), before);
     });
 
+    test('an exercise_entry entry stays in the sync log only', () async {
+      List<String> tables() => db
+          .select("SELECT name FROM sqlite_master WHERE type = 'table'")
+          .map((row) => row['name'] as String)
+          .toList();
+      final before = tables();
+
+      final pushed = await http.post(
+        Uri.parse('$baseUrl/api/v1/sync/push'),
+        headers: authHeaders(),
+        body: jsonEncode({
+          'idempotency_key': 'k-exercise-entry',
+          'entity_type': 'exercise_entry',
+          'entries': [
+            {
+              'entity_id': 'e1', 'version': 1, 'hlc': '2026-11-28T16:00:00.000Z',
+              'is_deleted': false, 'scope': 's',
+              'payload': {'id': 'e1', 'profile_id': 's', 'exercise_id': 'x1', 'place_id': null, 'equipment_id': null, 'performed_at': 1000, 'status': 'done', 'skip_reason': null, 'note': null, 'sets': [{'reps': 12, 'kind': 'working'}, {'kind': 'working'}], 'created_at': 1000, 'updated_at': 1000, 'deleted_at': null},
+            },
+          ],
+        }),
+      );
+      expect(pushed.statusCode, 200);
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/api/v1/sync/pull?entity_type=exercise_entry&since=&limit=100'),
+        headers: authHeaders(),
+      );
+      final body = jsonDecode(response.body) as Map<String, dynamic>;
+      final entries = body['entries'] as List;
+
+      expect(entries.single['payload']['sets'], hasLength(2));
+      expect(tables(), before);
+    });
+
     test('pagination with limit', () async {
       // Push 3 entries
       await http.post(
