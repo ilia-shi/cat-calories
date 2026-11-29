@@ -122,7 +122,7 @@ final class FileSyncTransport implements SyncTransport {
           continue;
         }
         final name = file.uri.pathSegments.last;
-        if (name.startsWith(entityType) && name.endsWith('.ndjson')) {
+        if (isEntityLog(name, entityType)) {
           files.add(file);
         }
       }
@@ -130,6 +130,17 @@ final class FileSyncTransport implements SyncTransport {
     // Stable order so limit-truncated pulls resume deterministically.
     files.sort((a, b) => a.path.compareTo(b.path));
     return files;
+  }
+
+  /// A prefix match is not enough: `exercise` would also read
+  /// `exercise_entry.ndjson`.
+  static bool isEntityLog(String fileName, String entityType) {
+    if (!fileName.endsWith('.ndjson')) {
+      return false;
+    }
+
+    return fileName == '$entityType.ndjson' ||
+        fileName.startsWith('$entityType.sync-conflict-');
   }
 
   String _cursorKey(File file) {

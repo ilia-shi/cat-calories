@@ -194,6 +194,21 @@ void main() {
       expect(meals.entries.map((e) => e.entityId), ['m1']);
     });
 
+    test('a type does not read the log of a type it is a prefix of', () async {
+      final a = transport('device-a');
+      final b = transport('device-b');
+      await a.push(SyncBatch(
+          idempotencyKey: 'k1',
+          entityType: 'exercise_entry',
+          entries: [entry('e1')]));
+      await a.push(SyncBatch(
+          idempotencyKey: 'k2', entityType: 'exercise', entries: [entry('x1')]));
+
+      final exercises =
+          await b.pull(entityType: 'exercise', sinceHlc: '', limit: 100);
+      expect(exercises.entries.map((e) => e.entityId), ['x1']);
+    });
+
     test('two devices converge regardless of delivery order', () async {
       final a = transport('device-a');
       final b = transport('device-b');
