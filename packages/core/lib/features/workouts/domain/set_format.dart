@@ -37,6 +37,19 @@ String formatSeconds(int totalSeconds) {
 
 String formatRest(Duration rest) => formatSeconds(rest.inSeconds);
 
+/// `0:05`, `1:12`, `59:59`, `1:00:00`. Whole seconds, rounded down.
+String formatStopwatch(Duration elapsed) {
+  final total = elapsed.inSeconds;
+  final hours = total ~/ 3600;
+  final minutes = (total % 3600) ~/ 60;
+  final seconds = (total % 60).toString().padLeft(2, '0');
+  if (hours == 0) {
+    return '$minutes:$seconds';
+  }
+
+  return '$hours:${minutes.toString().padLeft(2, '0')}:$seconds';
+}
+
 /// `RIR 1–2`, `RIR 0`, `RIR 4+` with no upper bound, or empty when not judged.
 String formatRir(ExerciseSet set) {
   final low = set.rirMin;

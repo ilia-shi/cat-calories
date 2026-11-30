@@ -32,19 +32,7 @@ final class Workout {
   }
 
   /// The time of the last set, or null when no set has a time.
-  DateTime? get lastSetAt {
-    DateTime? last;
-    for (final entry in entries) {
-      for (final set in entry.sets) {
-        final time = set.completedAt;
-        if (time != null && (last == null || time.isAfter(last))) {
-          last = time;
-        }
-      }
-    }
-
-    return last;
-  }
+  DateTime? get lastSetAt => latestSetAt(entries);
 
   /// Place ids of the entries, in order of first appearance, without nulls.
   List<String> get placeIds {
@@ -84,4 +72,35 @@ List<Workout> groupWorkouts(Iterable<ExerciseEntry> entries) {
   }
 
   return [for (final group in groups.reversed) Workout(group)];
+}
+
+/// The latest set time over [entries], or null when no set has a time.
+DateTime? latestSetAt(Iterable<ExerciseEntry> entries) {
+  DateTime? last;
+  for (final entry in entries) {
+    for (final set in entry.sets) {
+      final time = set.completedAt;
+      if (time != null && (last == null || time.isAfter(last))) {
+        last = time;
+      }
+    }
+  }
+
+  return last;
+}
+
+/// The time since [lastSetAt], or null while there is nothing to show: no set
+/// time, a set time later than [now], or more than [workoutGap] passed, after
+/// which a new set starts a new workout.
+Duration? restElapsed(DateTime? lastSetAt, DateTime now) {
+  if (lastSetAt == null) {
+    return null;
+  }
+
+  final elapsed = now.difference(lastSetAt);
+  if (elapsed.isNegative || elapsed > workoutGap) {
+    return null;
+  }
+
+  return elapsed;
 }

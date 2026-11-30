@@ -311,4 +311,48 @@ void main() {
       expect(set.isBlank, isTrue);
     });
   });
+
+  group('rest stopwatch', () {
+    final last = DateTime(2026, 11, 28, 16, 6);
+
+    test('starts at the latest set time across entries', () {
+      final entries = [
+        entry(id: 'a', sets: [setAt(DateTime(2026, 11, 28, 16)), setAt(last)]),
+        entry(id: 'b', sets: [setAt(DateTime(2026, 11, 28, 16, 3))]),
+        entry(id: 'c', sets: const [ExerciseSet(reps: 8)]),
+      ];
+
+      expect(latestSetAt(entries), last);
+      expect(latestSetAt([entries.last]), isNull);
+      expect(latestSetAt(const []), isNull);
+    });
+
+    test('is shown up to the workout gap and hidden after it', () {
+      expect(restElapsed(last, last.add(const Duration(seconds: 72))),
+          const Duration(seconds: 72));
+      expect(restElapsed(last, last.add(workoutGap)), workoutGap);
+      expect(
+          restElapsed(
+              last, last.add(workoutGap + const Duration(seconds: 1))),
+          isNull);
+    });
+
+    test('is hidden without a set time or for a time in the future', () {
+      expect(restElapsed(null, last), isNull);
+      expect(restElapsed(last, last.subtract(const Duration(hours: 1))),
+          isNull);
+    });
+
+    test('formats as minutes and seconds, hours from one hour on', () {
+      expect(formatStopwatch(Duration.zero), '0:00');
+      expect(formatStopwatch(const Duration(seconds: 5)), '0:05');
+      expect(formatStopwatch(const Duration(seconds: 72, milliseconds: 900)),
+          '1:12');
+      expect(formatStopwatch(const Duration(minutes: 59, seconds: 59)),
+          '59:59');
+      expect(formatStopwatch(const Duration(hours: 1)), '1:00:00');
+      expect(formatStopwatch(const Duration(hours: 1, minutes: 2, seconds: 5)),
+          '1:02:05');
+    });
+  });
 }

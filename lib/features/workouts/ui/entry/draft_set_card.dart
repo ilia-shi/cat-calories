@@ -1,10 +1,7 @@
-import 'dart:async';
-
-import 'package:cat_calories/common/theme/colors.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/features/workouts/ui/entry/exercise_entry_cubit.dart';
 import 'package:cat_calories/features/workouts/ui/entry/set_editor.dart';
-import 'package:cat_calories_core/features/workouts/domain/set_format.dart';
+import 'package:cat_calories/features/workouts/ui/rest_stopwatch.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -29,10 +26,11 @@ class DraftSetCard extends StatelessWidget {
 
     return BlocBuilder<ExerciseEntryCubit, ExerciseEntryState>(
       buildWhen: (a, b) =>
-          a.draftVersion != b.draftVersion || a.entry.sets != b.entry.sets,
+          a.draftVersion != b.draftVersion ||
+          a.entry.sets != b.entry.sets ||
+          a.otherLastSetAt != b.otherLastSetAt,
       builder: (context, state) {
         final sets = state.entry.sets;
-        final lastAt = sets.isEmpty ? null : sets.last.completedAt;
 
         return AppCard(
           padding: const EdgeInsets.all(12),
@@ -44,8 +42,14 @@ class DraftSetCard extends StatelessWidget {
                   Text('Set ${sets.length + 1}',
                       style: Theme.of(context).textTheme.titleSmall),
                   const SizedBox(width: 12),
-                  if (lastAt != null)
-                    Expanded(child: _SinceLastSet(lastAt: lastAt)),
+                  Expanded(
+                    child: RestStopwatch(
+                      label: 'rest',
+                      lastSetAt: state.lastSetAt,
+                      now: cubit.now,
+                      textAlign: TextAlign.end,
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 12),
@@ -68,42 +72,6 @@ class DraftSetCard extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _SinceLastSet extends StatefulWidget {
-  final DateTime lastAt;
-
-  const _SinceLastSet({required this.lastAt});
-
-  @override
-  State<_SinceLastSet> createState() => _SinceLastSetState();
-}
-
-class _SinceLastSetState extends State<_SinceLastSet> {
-  late final Timer _timer =
-      Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
-
-  @override
-  void dispose() {
-    _timer.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final elapsed = DateTime.now().difference(widget.lastAt);
-    if (elapsed.isNegative || elapsed.inHours >= 3) {
-      return const SizedBox.shrink();
-    }
-
-    return Text(
-      'rest ${formatRest(elapsed)}',
-      textAlign: TextAlign.end,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(color: AppColors.of(context).textSecondary),
     );
   }
 }

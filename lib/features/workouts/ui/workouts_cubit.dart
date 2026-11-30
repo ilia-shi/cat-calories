@@ -111,6 +111,8 @@ class WorkoutsCubit extends Cubit<WorkoutsState> {
   })  : _now = now ?? DateTime.now,
         super(const WorkoutsState.loading());
 
+  DateTime now() => _now();
+
   Future<void> load() async {
     final entries = await _entries.fetchByProfile(profileId);
     final exercises = await _exercises.fetchByProfile(profileId);

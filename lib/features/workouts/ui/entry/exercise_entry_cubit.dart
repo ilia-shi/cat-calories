@@ -2,6 +2,7 @@ import 'package:cat_calories_core/features/workouts/domain/exercise.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_entry.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_set.dart';
 import 'package:cat_calories_core/features/workouts/domain/prefill.dart';
+import 'package:cat_calories_core/features/workouts/domain/workout.dart';
 import 'package:cat_calories_core/features/workouts/domain/workout_repository_interfaces.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -20,6 +21,9 @@ final class ExerciseEntryState {
   final int draftVersion;
   final bool isDeleted;
 
+  /// The latest set time of the profile's other entries.
+  final DateTime? otherLastSetAt;
+
   const ExerciseEntryState({
     required this.entry,
     required this.isSaved,
@@ -27,7 +31,20 @@ final class ExerciseEntryState {
     required this.draft,
     required this.draftVersion,
     this.isDeleted = false,
+    this.otherLastSetAt,
   });
+
+  /// Where the rest stopwatch starts: the latest set time of the profile,
+  /// whichever entry it is in.
+  DateTime? get lastSetAt {
+    final own = latestSetAt([entry]);
+    final other = otherLastSetAt;
+    if (own == null || other == null) {
+      return own ?? other;
+    }
+
+    return own.isAfter(other) ? own : other;
+  }
 
   ExerciseEntryState copyWith({
     ExerciseEntry? entry,
@@ -43,6 +60,7 @@ final class ExerciseEntryState {
         draft: draft ?? this.draft,
         draftVersion: nextDraft ? draftVersion + 1 : draftVersion,
         isDeleted: isDeleted ?? this.isDeleted,
+        otherLastSetAt: otherLastSetAt,
       );
 }
 
@@ -73,6 +91,8 @@ class ExerciseEntryCubit extends Cubit<ExerciseEntryState> {
           draftVersion: 0,
         ));
 
+  DateTime now() => _now();
+
   Future<void> load() async {
     final entry = state.entry;
     final history =
@@ -85,6 +105,7 @@ class ExerciseEntryCubit extends Cubit<ExerciseEntryState> {
       currentEntryId: entry.id,
       before: state.isSaved ? entry.start : null,
     );
+    final all = await _entries.fetchByProfile(entry.profileId);
 
     emit(ExerciseEntryState(
       entry: entry,
@@ -92,6 +113,7 @@ class ExerciseEntryCubit extends Cubit<ExerciseEntryState> {
       previous: previous,
       draft: _prefill(previous, entry.sets),
       draftVersion: state.draftVersion + 1,
+      otherLastSetAt: latestSetAt(all.where((other) => other.id != entry.id)),
     ));
   }
 

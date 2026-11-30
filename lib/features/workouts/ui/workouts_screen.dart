@@ -7,9 +7,11 @@ import 'package:cat_calories/common/widgets/app_top_bar.dart';
 import 'package:cat_calories/features/workouts/ui/catalog/catalog_edit_sheets.dart';
 import 'package:cat_calories/features/workouts/ui/entry/exercise_entry_screen.dart';
 import 'package:cat_calories/features/workouts/ui/picker/exercise_picker_sheet.dart';
+import 'package:cat_calories/features/workouts/ui/rest_stopwatch.dart';
 import 'package:cat_calories/features/workouts/ui/workout_card.dart';
 import 'package:cat_calories/features/workouts/ui/workouts_cubit.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_entry.dart';
+import 'package:cat_calories_core/features/workouts/domain/workout.dart';
 import 'package:cat_calories_core/features/workouts/domain/workout_repository_interfaces.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -106,15 +108,25 @@ class WorkoutsView extends StatelessWidget {
             return const _EmptyDiary();
           }
 
-          return ListView.separated(
+          return ListView(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
-            itemCount: state.workouts.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 12),
-            itemBuilder: (context, index) => WorkoutCard(
-              workout: state.workouts[index],
-              catalog: state.catalog,
-              onEntryTap: (entry) => _open(context, entry, isSaved: true),
-            ),
+            children: [
+              RestStopwatch(
+                label: 'since last set',
+                lastSetAt: latestSetAt(state.catalog.entries),
+                now: context.read<WorkoutsCubit>().now,
+                padding: const EdgeInsets.only(bottom: 12),
+              ),
+              for (final (index, workout) in state.workouts.indexed)
+                Padding(
+                  padding: EdgeInsets.only(top: index == 0 ? 0 : 12),
+                  child: WorkoutCard(
+                    workout: workout,
+                    catalog: state.catalog,
+                    onEntryTap: (entry) => _open(context, entry, isSaved: true),
+                  ),
+                ),
+            ],
           );
         },
       ),
