@@ -1,4 +1,5 @@
-import 'package:cat_calories/features/workouts/ui/entry/number_step_field.dart';
+import 'package:cat_calories/common/widgets/form/field_grid.dart';
+import 'package:cat_calories/common/widgets/form/number_step_field.dart';
 import 'package:cat_calories/features/workouts/ui/entry/set_chip_rows.dart';
 import 'package:cat_calories/features/workouts/ui/entry/set_more_fields.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_set.dart';
@@ -48,47 +49,49 @@ class _SetEditorState extends State<SetEditor> {
           side: _set.side,
           onChanged: (side) => _update(_set.copyWith(side: side)),
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: NumberStepField(
-                label: 'Reps',
-                value: _set.reps?.toDouble(),
-                step: 1,
-                integer: true,
-                onChanged: (value) =>
-                    _update(_set.copyWith(reps: value?.round())),
-              ),
+        const SizedBox(height: FieldGrid.gap),
+        FieldGrid(rows: [
+          [
+            NumberStepField(
+              label: 'Reps',
+              value: _set.reps?.toDouble(),
+              step: 1,
+              integer: true,
+              onChanged: (value) =>
+                  _update(_set.copyWith(reps: value?.round())),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: NumberStepField(
-                label: _set.weightUnit == null
-                    ? 'Weight'
-                    : 'Weight, ${_set.weightUnit!.key}',
-                value: _set.weight,
-                step: step,
-                onChanged: (value) => _update(_set.copyWith(weight: value)),
-              ),
+            NumberStepField(
+              label: _set.weightUnit == null
+                  ? 'Weight'
+                  : 'Weight, ${_set.weightUnit!.key}',
+              value: _set.weight,
+              step: step,
+              onChanged: (value) => _update(_set.copyWith(weight: value)),
             ),
           ],
-        ),
-        const SizedBox(height: 12),
-        WeightUnitChips(
-          unit: _set.weightUnit,
-          implements: _set.implementCount,
-          onUnit: (unit) => _update(_set.copyWith(weightUnit: unit)),
-          onImplements: (count) =>
-              _update(_set.copyWith(implements: count == 1 ? null : count)),
-        ),
-        const SizedBox(height: 12),
-        RirChips(
-          min: _set.rirMin,
-          max: _set.rirMax,
-          onChanged: (min, max) =>
-              _update(_set.copyWith(rirMin: min, rirMax: max)),
-        ),
+          [
+            WeightUnitChips(
+              unit: _set.weightUnit,
+              onUnit: (unit) => _update(_set.copyWith(weightUnit: unit)),
+            ),
+          ],
+          [
+            ImplementsChips(
+              count: _set.implementCount,
+              onChanged: (count) =>
+                  _update(_set.copyWith(implements: count == 1 ? null : count)),
+            ),
+          ],
+          [
+            RirChips(
+              min: _set.rirMin,
+              max: _set.rirMax,
+              onChanged: (min, max) =>
+                  _update(_set.copyWith(rirMin: min, rirMax: max)),
+            ),
+          ],
+        ]),
+        const SizedBox(height: FieldGrid.gap),
         if (_showMore)
           SetMoreFields(set: _set, onChanged: _update)
         else

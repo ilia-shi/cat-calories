@@ -1,4 +1,6 @@
-import 'package:cat_calories/features/workouts/ui/entry/number_step_field.dart';
+import 'package:cat_calories/common/widgets/form/field_grid.dart';
+import 'package:cat_calories/common/widgets/form/labeled_field.dart';
+import 'package:cat_calories/common/widgets/form/number_step_field.dart';
 import 'package:cat_calories_core/features/workouts/domain/exercise_set.dart';
 import 'package:flutter/material.dart';
 
@@ -119,11 +121,12 @@ class _SetMoreFieldsState extends State<SetMoreFields> {
     String? hint,
     TextInputType? keyboard,
   }) {
-    return TextField(
+    return LabeledField(
+      label: label,
       controller: controller,
+      hint: hint,
       keyboardType: keyboard,
       onChanged: (_) => _changed(),
-      decoration: InputDecoration(labelText: label, hintText: hint),
     );
   }
 
@@ -133,27 +136,24 @@ class _SetMoreFieldsState extends State<SetMoreFields> {
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Row(children: [
-          Expanded(child: _field(_duration, 'Time', hint: '1:13')),
-          const SizedBox(width: 12),
-          Expanded(child: _field(_distance, 'km', keyboard: number)),
-          const SizedBox(width: 12),
-          Expanded(child: _field(_kcal, 'kcal', keyboard: number)),
+        FieldGrid(rows: [
+          [
+            _field(_duration, 'Time', hint: '1:13'),
+            _field(_distance, 'km', keyboard: number),
+            _field(_kcal, 'kcal', keyboard: number),
+          ],
+          [
+            _field(_level, 'Level', hint: '21/25'),
+            _field(_heartRate, 'bpm', keyboard: TextInputType.number),
+            _field(_chunk, 'Alternate by', keyboard: TextInputType.number),
+          ],
+          [_field(_loadNote, 'Load', hint: 'black band, backpack 5 kg')],
+          [_field(_parts, 'Rest-pause parts', hint: '10/5/4/5')],
+          [_field(_note, 'Note')],
         ]),
-        Row(children: [
-          Expanded(child: _field(_level, 'Level', hint: '21/25')),
-          const SizedBox(width: 12),
-          Expanded(
-              child: _field(_heartRate, 'bpm', keyboard: TextInputType.number)),
-          const SizedBox(width: 12),
-          Expanded(
-              child: _field(_chunk, 'Alternate by',
-                  keyboard: TextInputType.number)),
-        ]),
-        _field(_loadNote, 'Load', hint: 'black band, backpack 5 kg'),
-        _field(_parts, 'Rest-pause parts', hint: '10/5/4/5'),
-        _field(_note, 'Note'),
+        const SizedBox(height: FieldGrid.gap / 2),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
           title: const Text('Warm-up or calibration'),

@@ -1,6 +1,6 @@
 ---
 name: ui-conventions
-description: Visual consistency and structure rules for building or editing Flutter UI in the Cat Calories app. Use whenever creating or changing a widget, card, sheet, button, navigation bar, or any visual component. Covers reusing the shared widget catalogue (AppCard, MacroBadges, ErrorDisplay, calculator sheets, etc.), using squircles (ContinuousRectangleBorder) instead of rounded-rectangle corners on rectangular shapes, checking spacing/curvature symmetry, keeping widgets small (~200-line cap, split into sub-widget classes), and never drawing under the status bar (sheets only via AppBottomSheet.show). Do NOT use for non-visual logic, data-layer, or server changes.
+description: Visual consistency and structure rules for building or editing Flutter UI in the Cat Calories app. Use whenever creating or changing a widget, card, sheet, button, navigation bar, or any visual component. Covers reusing the shared widget catalogue (AppCard, MacroBadges, ErrorDisplay, calculator sheets, etc.), using squircles (ContinuousRectangleBorder) instead of rounded-rectangle corners on rectangular shapes, checking spacing/curvature symmetry, keeping widgets small (~200-line cap, split into sub-widget classes), never drawing under the status bar (sheets only via AppBottomSheet.show), and form fields with labels above them (LabeledField, FieldGrid). Do NOT use for non-visual logic, data-layer, or server changes.
 ---
 
 # UI conventions
@@ -17,6 +17,7 @@ exists in `lib/common/widgets/`. Common mappings:
 | If you're building… | Use this instead |
 |---|---|
 | Card / elevated surface | `AppCard` (`common/widgets/app_card.dart`) |
+| Form field, chip group label, field layout | `LabeledField`, `NumberStepField`, `FieldLabel`, `FieldGrid` (`common/widgets/form/`) — never `InputDecoration(labelText:)` |
 | Modal bottom sheet | `AppBottomSheet.show(...)` + `AppSheetBody` (`common/widgets/app_bottom_sheet.dart`) — never `showModalBottomSheet` |
 | The squircle shape on any rectangular surface | `AppCard.squircleBorder(radius:)` |
 | P/F/C macro indicators | `MacroCircle` / `MacroBadge` / `MacroBadgesRow` |
@@ -91,6 +92,15 @@ Widget _buildIndicatorCard({...}) { ... }
   caps the height below the status bar measured before opening.
 - Form sheet bodies: `AppSheetBody` (keyboard inset, gesture bar, scroll).
 
+## Rule 6 — Labels above fields, gaps from `FieldGrid`
+
+- Text fields: `LabeledField`; numbers with steppers: `NumberStepField`. A new
+  `labelText:` fails `test/common/labeled_field_guard_test.dart`; when you move a
+  listed file, delete its line from the list.
+- A named chip group: `FieldLabel` above the chips.
+- Field spacing: `FieldGrid` rows of 1–3 fields, `FieldGrid.gap` (12) both ways, never
+  fields stacked in a bare `Column`.
+
 ## Final checklist — answer before claiming the widget done
 
 - [ ] No hand-rolled duplicate of a shared component from Rule 1's table.
@@ -99,6 +109,7 @@ Widget _buildIndicatorCard({...}) { ... }
 - [ ] Symmetric padding; nested shapes have uniform gaps + concentric corners.
 - [ ] Each widget class is under ~200 lines (or sub-widgets already extracted).
 - [ ] Nothing overlaps the status bar: sheets via `AppBottomSheet.show`, screens via `AppTopBar` or `SafeArea`.
+- [ ] Field labels above inputs via `LabeledField`/`NumberStepField`/`FieldLabel`, spacing via `FieldGrid`, no new `labelText`.
 - [ ] `flutter analyze` is clean.
 
 For a mechanical grep-driven audit of a finished widget, use the `review-ui` skill.

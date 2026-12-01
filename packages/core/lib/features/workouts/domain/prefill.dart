@@ -43,7 +43,8 @@ ExerciseEntry? previousEntryFor({
 /// The values a new set starts with. Set number i comes from the previous
 /// entry's set i, past its last set from the set just saved. After a left set
 /// the next set is the same set on the right; after a right set that followed
-/// a left one, the next set is on the left. Time and note are never copied.
+/// a left one, the next set is on the left. Time, note and reps in reserve are
+/// never copied: reps in reserve are felt anew for every set.
 ExerciseSet prefillSet({
   required ExerciseEntry? previous,
   required List<ExerciseSet> currentSets,
@@ -80,8 +81,6 @@ ExerciseSet prefillSet({
     level: base.level,
     heartRate: base.heartRate,
     kcal: base.kcal,
-    rirMin: base.rirMin,
-    rirMax: base.rirMax,
     kind: base.kind,
     chunk: base.chunk,
     parts: base.parts,

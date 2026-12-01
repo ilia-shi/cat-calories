@@ -213,6 +213,15 @@ void main() {
     });
   });
 
+  group('formatRir', () {
+    test('exact four, five or more, and an old four or more', () {
+      expect(formatRir(const ExerciseSet(rirMin: 4, rirMax: 4)), 'RIR 4');
+      expect(formatRir(const ExerciseSet(rirMin: 3, rirMax: 4)), 'RIR 3–4');
+      expect(formatRir(const ExerciseSet(rirMin: 5)), 'RIR 5+');
+      expect(formatRir(const ExerciseSet(rirMin: 4)), 'RIR 4+');
+    });
+  });
+
   group('previousEntryFor', () {
     final gymA =
         entry(id: 'a', placeId: 'gA', performedAt: DateTime(2026, 11, 20));
@@ -303,6 +312,28 @@ void main() {
       ]);
 
       expect(set.side, SetSide.left);
+    });
+
+    test('reps in reserve are never copied', () {
+      final withRir = entry(sets: const [
+        ExerciseSet(reps: 12, weight: 20, rirMin: 1, rirMax: 2),
+      ]);
+
+      final fromPrevious = prefillSet(previous: withRir, currentSets: const []);
+      final afterSaved = prefillSet(previous: null, currentSets: const [
+        ExerciseSet(reps: 10, weight: 25, rirMin: 1, rirMax: 2),
+      ]);
+      final afterLeft = prefillSet(previous: null, currentSets: const [
+        ExerciseSet(side: SetSide.left, reps: 9, rirMin: 0, rirMax: 0),
+      ]);
+
+      expect(fromPrevious.reps, 12);
+      expect(afterSaved.weight, 25);
+      expect(afterLeft.side, SetSide.right);
+      for (final set in [fromPrevious, afterSaved, afterLeft]) {
+        expect(set.rirMin, isNull);
+        expect(set.rirMax, isNull);
+      }
     });
 
     test('nothing to copy gives an empty working set', () {

@@ -1,5 +1,5 @@
 import 'package:cat_calories/common/theme/colors.dart';
-import 'package:cat_calories/features/workouts/ui/entry/number_step_field.dart';
+import 'package:cat_calories/common/widgets/form/number_step_field.dart';
 import 'package:cat_calories_core/features/workouts/domain/body_measurement.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';

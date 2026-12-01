@@ -15,6 +15,7 @@ extend what exists instead of re-implementing. The shared catalogue:
 | `AppCard` | `common/widgets/app_card.dart` | **Any card / elevated surface.** Handles squircle shape, shadow, optional `onTap`, gradient, `emphasized`. Don't hand-roll a `Container` + `BoxDecoration` card. |
 | `AppTopBar`, `AppTopBarAction`, `AppTopBarTextAction` | `common/widgets/app_top_bar.dart` | **Every screen's app bar.** Flat transparent bar, squircle back button (auto-shown when the route can pop), centred title, squircle pill actions. Never pass a bare `AppBar` to `Scaffold.appBar`. |
 | `AppBottomSheet.show(...)`, `AppSheetBody` | `common/widgets/app_bottom_sheet.dart` | **Every modal bottom sheet.** `show` takes the same parameters as `showModalBottomSheet` and keeps the sheet below the status bar; `AppSheetBody` is the body of a form sheet (keyboard inset, gesture bar, scroll, 20 padding). See rule 5. |
+| `LabeledField`, `NumberStepField`, `FieldLabel`, `FieldGrid` | `common/widgets/form/` | **Every form field.** Label always above the input on a squircle; `NumberStepField` adds − and +; `FieldLabel` labels a chip group the same way; `FieldGrid` lays fields in rows of one to three with the one 12 px gap. See rule 6. |
 | `AppCard.squircleBorder(...)` | same | The squircle `ShapeBorder` helper — reuse it for *any* rectangular surface (sheets, pills, bars), not just cards. See rule 2. |
 | `MacroCircle`, `MacroBadge`, `MacroBadgesRow` | `common/widgets/macro_chips.dart` | Protein/Fat/Carb indicators (the P/F/C circles + gram values). |
 | `ProgressPainter` | `common/widgets/progress_bar.dart` | Custom progress rendering. |
@@ -201,6 +202,21 @@ Android phone).
 A widget test for a tall screen or sheet should set
 `tester.view.padding` and `tester.view.viewPadding` to a non-zero top inset and check
 the top of the content is below it, as `app_bottom_sheet_test.dart` does.
+
+## 6. Labels above fields, gaps from `FieldGrid`
+
+A field's label sits above its input and never inside it, so it cannot cover what the
+user typed, and every field looks the same.
+
+- **A text field** is a `LabeledField`; a number with steppers is a `NumberStepField`.
+  Do not pass `labelText` to `InputDecoration`: `test/common/labeled_field_guard_test.dart`
+  fails on it outside a list of files not moved yet. Moving a file means deleting its
+  line from that list; never add one.
+- **A chip group** that needs a name gets a `FieldLabel` above it, like `Implements`
+  and `RIR` in the set editor.
+- **Spacing between fields** comes from `FieldGrid`: rows of one to three fields,
+  `FieldGrid.gap` (12) between rows and between fields. Don't stack fields in a bare
+  `Column`; the "Time, cardio, load, note" block once rendered with no gaps that way.
 
 ## Verify
 

@@ -111,6 +111,18 @@ grep -n "showModalBottomSheet\|Scaffold(" <file>
 or a bar-less `Scaffold` without `SafeArea`; cite the line. See rule 5 of
 `docs/ui-conventions.md`.
 
+### 8. Form fields — label above, gaps from `FieldGrid`
+
+```bash
+grep -n "labelText:\|TextField(\|Column(" <file>
+```
+
+**PASS** — text fields are `LabeledField` or `NumberStepField`, named chip groups have a
+`FieldLabel`, and fields are laid out with `FieldGrid`.
+**FAIL** — `labelText:` in a file not on the list in
+`test/common/labeled_field_guard_test.dart`, or fields stacked in a `Column` without
+gaps; cite the line. See rule 6 of `docs/ui-conventions.md`.
+
 ## Output format
 
 ```
@@ -127,6 +139,7 @@ or a bar-less `Scaffold` without `SafeArea`; cite the line. See rule 5 of
 | Spacing symmetry | ✅ / ⚠️ WARN | … |
 | Widget size | ✅ / ⚠️ WARN | … |
 | Status bar | ✅ / ❌ | … |
+| Form fields | ✅ / ❌ / N/A | … |
 
 ### Violations
 <one line per FAIL/WARN with exact file:line and the fix>

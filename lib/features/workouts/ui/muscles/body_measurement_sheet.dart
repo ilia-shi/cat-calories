@@ -1,6 +1,6 @@
 import 'package:cat_calories/common/widgets/app_bottom_sheet.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
-import 'package:cat_calories/features/workouts/ui/entry/number_step_field.dart';
+import 'package:cat_calories/common/widgets/form/number_step_field.dart';
 import 'package:cat_calories/features/workouts/ui/muscles/measurement_row.dart';
 import 'package:cat_calories/features/workouts/ui/muscles/muscles_cubit.dart';
 import 'package:cat_calories_core/features/calorie_tracking/domain/record_day.dart';

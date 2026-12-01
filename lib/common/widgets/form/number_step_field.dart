@@ -1,5 +1,5 @@
-import 'package:cat_calories/common/theme/colors.dart';
-import 'package:cat_calories/common/widgets/app_card.dart';
+import 'package:cat_calories/common/widgets/form/field_label.dart';
+import 'package:cat_calories/common/widgets/form/labeled_field.dart';
 import 'package:flutter/material.dart';
 
 /// Accepts a comma as the decimal separator, since phone keypads offer it.
@@ -69,28 +69,12 @@ class _NumberStepFieldState extends State<NumberStepField> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 4),
-          child: Text(
-            widget.label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context)
-                .textTheme
-                .labelMedium
-                ?.copyWith(color: colors.textSecondary),
-          ),
-        ),
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            color: colors.surfaceSubtle,
-            shape: AppCard.squircleBorder(radius: 12),
-          ),
+        FieldLabel(widget.label),
+        FieldSurface(
           child: Row(
             children: [
               _StepButton(icon: Icons.remove, onTap: () => _step(-1)),
@@ -102,18 +86,7 @@ class _NumberStepFieldState extends State<NumberStepField> {
                       TextInputType.numberWithOptions(decimal: !widget.integer),
                   onChanged: _typed,
                   style: Theme.of(context).textTheme.titleMedium,
-                  decoration: InputDecoration(
-                    isDense: true,
-                    filled: true,
-                    fillColor: Colors.transparent,
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    hintText: '—',
-                  ),
+                  decoration: fieldInputDecoration(hint: '—'),
                 ),
               ),
               _StepButton(icon: Icons.add, onTap: () => _step(1)),
