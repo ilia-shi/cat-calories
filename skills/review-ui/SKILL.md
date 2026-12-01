@@ -123,6 +123,18 @@ grep -n "labelText:\|TextField(\|Column(" <file>
 `test/common/labeled_field_guard_test.dart`, or fields stacked in a `Column` without
 gaps; cite the line. See rule 6 of `docs/ui-conventions.md`.
 
+### 9. Text wraps — never cut off
+
+```bash
+grep -n "TextOverflow\.\|maxLines:" <file>
+```
+
+**PASS** — no `TextOverflow.ellipsis`, `.fade` or `.clip`, and `maxLines` appears only on
+text inputs; multi-line free text uses `LabeledField.multiline`.
+**FAIL** — a `Text` cut off by `overflow:` or limited by `maxLines`; cite the line. The
+fix is to drop both and give the text room to wrap (`Flexible` in a `Row`). See rule 7
+of `docs/ui-conventions.md`.
+
 ## Output format
 
 ```
@@ -140,6 +152,7 @@ gaps; cite the line. See rule 6 of `docs/ui-conventions.md`.
 | Widget size | ✅ / ⚠️ WARN | … |
 | Status bar | ✅ / ❌ | … |
 | Form fields | ✅ / ❌ / N/A | … |
+| Text wraps | ✅ / ❌ | … |
 
 ### Violations
 <one line per FAIL/WARN with exact file:line and the fix>

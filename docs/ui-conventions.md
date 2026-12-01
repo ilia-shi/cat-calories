@@ -218,6 +218,25 @@ user typed, and every field looks the same.
   `FieldGrid.gap` (12) between rows and between fields. Don't stack fields in a bare
   `Column`; the "Time, cardio, load, note" block once rendered with no gaps that way.
 
+- **A note or any free text** that can run to several lines is
+  `LabeledField.multiline`: it starts 3 lines tall, Enter starts a new line, and it
+  grows with the text, like an HTML `<textarea>`.
+
+## 7. Never cut text off — wrap it
+
+Every character the user typed or the app shows stays visible. Long text wraps onto
+the next line; it is never cut to `…`, faded out or clipped. A cut address showed
+only its first words and the rest was unreachable.
+
+- No `overflow: TextOverflow.ellipsis`, `.fade` or `.clip`, and no `maxLines` on a
+  `Text`. In a `Row`, put the text in `Flexible` or `Expanded` so it has a width to
+  wrap in; align an icon next to it with `CrossAxisAlignment.start`.
+- `test/common/no_truncation_guard_test.dart` fails on `TextOverflow.ellipsis`,
+  `fade` or `clip` outside a list of files not fixed yet. Fixing a file means
+  deleting its line from that list; never add one.
+- Text inputs are not affected: a single-line `TextField` scrolls, it does not
+  hide text.
+
 ## Verify
 
 `flutter analyze` after changes. There's no automated visual check — review against the

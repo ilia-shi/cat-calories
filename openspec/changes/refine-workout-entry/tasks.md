@@ -34,4 +34,11 @@
 - [x] 6.1 `flutter analyze` and `make arch`
 - [x] 6.2 `dart test` in `packages/core` and `flutter test`
 - [x] 6.3 `review-ui` on the changed widgets
-- [ ] 6.4 Check on a phone: add sets with RIR 4 and 5+, open the more fields block, read a workout card after a real workout
+- [x] 6.4 Check on a phone: add sets with RIR 4 and 5+, open the more fields block, read a workout card after a real workout
+
+## 7. After the phone check
+
+- [x] 7.1 `LabeledField.multiline` (starts 3 lines tall, Enter adds a line, grows with the text) for `Note` in `SetMoreFields`
+- [x] 7.2 Workout card: places and set summaries wrap instead of ending in `…`; also the RIR label, the stopwatch and technique notes in the exercise picker
+- [x] 7.3 Rule 7 in `docs/ui-conventions.md`, the `ui-conventions` and `review-ui` skills, and `test/common/no_truncation_guard_test.dart` with a shrinking list of files that still truncate
+- [x] 7.4 Widget tests: a multiline field grows with new lines; a long place name wraps onto several lines

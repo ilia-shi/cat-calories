@@ -151,7 +151,13 @@ class _SetMoreFieldsState extends State<SetMoreFields> {
           ],
           [_field(_loadNote, 'Load', hint: 'black band, backpack 5 kg')],
           [_field(_parts, 'Rest-pause parts', hint: '10/5/4/5')],
-          [_field(_note, 'Note')],
+          [
+            LabeledField.multiline(
+              label: 'Note',
+              controller: _note,
+              onChanged: (_) => _changed(),
+            ),
+          ],
         ]),
         const SizedBox(height: FieldGrid.gap / 2),
         SwitchListTile(

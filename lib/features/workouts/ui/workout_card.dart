@@ -80,13 +80,15 @@ class _Meta extends StatelessWidget {
 
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: color),
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: Icon(icon, size: 16, color: color),
+        ),
         const SizedBox(width: 4),
         Flexible(
-          child: Text(text,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: color)),
+          child: Text(text, style: TextStyle(color: color)),
         ),
       ],
     );
@@ -136,8 +138,6 @@ class _EntryRow extends StatelessWidget {
           ? null
           : Text(
               summary,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: style.copyWith(
                   color: skipped ? colors.textTertiary : colors.textSecondary),
             ),

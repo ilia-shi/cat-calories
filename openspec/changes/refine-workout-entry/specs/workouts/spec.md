@@ -69,11 +69,15 @@ The system SHALL open a Workouts screen from the app menu that lists derived wor
 newest first and SHALL offer adding an exercise from that screen. Each workout SHALL
 show its day on its own line, its time range and duration after a clock icon, its
 places after a place icon when it has any, and its entries newest first, each with its
-start time on the left.
+start time on the left. No text on the card SHALL be cut off; long text wraps.
 
 #### Scenario: Empty diary
 - **WHEN** no entry exists
 - **THEN** the screen shows an empty state with the add action
+
+#### Scenario: Long place name
+- **WHEN** a workout's place has a name longer than one line
+- **THEN** the whole name is shown, wrapped onto the next lines
 
 #### Scenario: Latest exercise first
 - **WHEN** a workout has a bench press entry started at 16:00 and a row entry started at 16:38

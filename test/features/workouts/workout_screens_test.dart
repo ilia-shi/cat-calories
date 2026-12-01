@@ -352,5 +352,30 @@ void main() {
     await pumpCard(Workout([bench]), catalog);
 
     expect(find.byIcon(Icons.place_outlined), findsNothing);
+
+    const address = 'Fitness club Olymp, 12 Long Street, building 3, '
+        'second floor, hall B';
+    await pumpCard(
+      Workout([bench, row]),
+      WorkoutCatalog(
+        exercises: withRow.exercises,
+        places: {
+          'g1': WorkoutPlace(
+            id: 'g1',
+            profileId: 'p1',
+            name: address,
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+          ),
+        },
+      ),
+    );
+
+    final place = tester.widget<Text>(find.text(address));
+    expect(place.overflow, isNull);
+    expect(place.maxLines, isNull);
+    expect(tester.getSize(find.text(address)).height,
+        greaterThan(tester.getSize(find.text('Row')).height * 1.5));
+    expect(tester.takeException(), isNull);
   });
 }

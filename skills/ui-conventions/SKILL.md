@@ -1,6 +1,6 @@
 ---
 name: ui-conventions
-description: Visual consistency and structure rules for building or editing Flutter UI in the Cat Calories app. Use whenever creating or changing a widget, card, sheet, button, navigation bar, or any visual component. Covers reusing the shared widget catalogue (AppCard, MacroBadges, ErrorDisplay, calculator sheets, etc.), using squircles (ContinuousRectangleBorder) instead of rounded-rectangle corners on rectangular shapes, checking spacing/curvature symmetry, keeping widgets small (~200-line cap, split into sub-widget classes), never drawing under the status bar (sheets only via AppBottomSheet.show), and form fields with labels above them (LabeledField, FieldGrid). Do NOT use for non-visual logic, data-layer, or server changes.
+description: Visual consistency and structure rules for building or editing Flutter UI in the Cat Calories app. Use whenever creating or changing a widget, card, sheet, button, navigation bar, or any visual component. Covers reusing the shared widget catalogue (AppCard, MacroBadges, ErrorDisplay, calculator sheets, etc.), using squircles (ContinuousRectangleBorder) instead of rounded-rectangle corners on rectangular shapes, checking spacing/curvature symmetry, keeping widgets small (~200-line cap, split into sub-widget classes), never drawing under the status bar (sheets only via AppBottomSheet.show), form fields with labels above them (LabeledField, FieldGrid), and long text that wraps instead of being cut to an ellipsis. Do NOT use for non-visual logic, data-layer, or server changes.
 ---
 
 # UI conventions
@@ -101,6 +101,17 @@ Widget _buildIndicatorCard({...}) { ... }
 - Field spacing: `FieldGrid` rows of 1–3 fields, `FieldGrid.gap` (12) both ways, never
   fields stacked in a bare `Column`.
 
+- Free text over several lines (a note): `LabeledField.multiline`, a textarea that
+  starts 3 lines tall and grows.
+
+## Rule 7 — Never cut text off, wrap it
+
+- No `TextOverflow.ellipsis` / `.fade` / `.clip` and no `maxLines` on a `Text`; long
+  text wraps. In a `Row` give it `Flexible`/`Expanded`, icons at
+  `CrossAxisAlignment.start`.
+- A new truncation fails `test/common/no_truncation_guard_test.dart`; when you fix a
+  listed file, delete its line from the list.
+
 ## Final checklist — answer before claiming the widget done
 
 - [ ] No hand-rolled duplicate of a shared component from Rule 1's table.
@@ -110,6 +121,7 @@ Widget _buildIndicatorCard({...}) { ... }
 - [ ] Each widget class is under ~200 lines (or sub-widgets already extracted).
 - [ ] Nothing overlaps the status bar: sheets via `AppBottomSheet.show`, screens via `AppTopBar` or `SafeArea`.
 - [ ] Field labels above inputs via `LabeledField`/`NumberStepField`/`FieldLabel`, spacing via `FieldGrid`, no new `labelText`.
+- [ ] No text cut off with `…`, fade or clip, and no `maxLines` on a `Text`: long text wraps.
 - [ ] `flutter analyze` is clean.
 
 For a mechanical grep-driven audit of a finished widget, use the `review-ui` skill.

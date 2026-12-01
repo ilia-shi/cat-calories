@@ -30,4 +30,26 @@ void main() {
     expect(secondRow.top - firstRow.bottom, FieldGrid.gap);
     expect(noteLabel.top, greaterThanOrEqualTo(secondRow.top));
   });
+
+  testWidgets('a multiline field takes new lines and grows like a textarea',
+      (tester) async {
+    final note = TextEditingController();
+    addTearDown(note.dispose);
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LabeledField.multiline(label: 'Note', controller: note),
+      ),
+    ));
+
+    final field = tester.widget<TextField>(find.byType(TextField));
+    expect(field.keyboardType, TextInputType.multiline);
+    expect(field.minLines, 3);
+    expect(field.maxLines, isNull);
+
+    final empty = tester.getSize(find.byType(TextField)).height;
+    await tester.enterText(find.byType(TextField), '1\n2\n3\n4\n5\n6');
+    await tester.pump();
+    expect(tester.getSize(find.byType(TextField)).height, greaterThan(empty));
+  });
 }

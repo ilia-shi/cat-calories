@@ -11,6 +11,7 @@ class LabeledField extends StatelessWidget {
   final TextInputType? keyboardType;
   final ValueChanged<String>? onChanged;
   final int? maxLines;
+  final int? minLines;
 
   const LabeledField({
     super.key,
@@ -20,7 +21,21 @@ class LabeledField extends StatelessWidget {
     this.keyboardType,
     this.onChanged,
     this.maxLines = 1,
+    this.minLines,
   });
+
+  /// A field like an HTML `<textarea>`: starts [lines] tall, Enter starts a
+  /// new line, and it grows with its text instead of scrolling.
+  const LabeledField.multiline({
+    super.key,
+    required this.label,
+    required this.controller,
+    this.hint,
+    this.onChanged,
+    int lines = 3,
+  })  : keyboardType = TextInputType.multiline,
+        maxLines = null,
+        minLines = lines;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +49,7 @@ class LabeledField extends StatelessWidget {
             controller: controller,
             keyboardType: keyboardType,
             maxLines: maxLines,
+            minLines: minLines,
             onChanged: onChanged,
             decoration: fieldInputDecoration(
               hint: hint,

@@ -95,6 +95,15 @@ duration, and `Icons.place_outlined` with the places when there are any, in
 `workout.entries`, and each row has `HH:mm` of `entry.start` in a fixed-width leading
 column with tabular figures. `Workout.entries` and `groupWorkouts` keep their order.
 
+### After the phone check: textarea note, no truncation
+
+`Note` becomes `LabeledField.multiline`: `TextInputType.multiline`, `minLines` 3,
+`maxLines` null, so Enter adds a line and the field grows. A long place name ended in
+`…`; text in the app is never cut off now, only wrapped (rule 7 in
+`docs/ui-conventions.md`). `test/common/no_truncation_guard_test.dart` fails on
+`TextOverflow.ellipsis`, `fade` or `clip` outside a list of the 19 files that still
+use one; like the `labelText` guard, the list only shrinks.
+
 ## Risks / Trade-offs
 
 - Moving `NumberStepField` touches the muscles screen imports. → Import changes only,

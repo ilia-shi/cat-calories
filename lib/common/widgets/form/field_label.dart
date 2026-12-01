@@ -14,8 +14,6 @@ class FieldLabel extends StatelessWidget {
       padding: const EdgeInsets.only(left: 4, bottom: 4),
       child: Text(
         text,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: Theme.of(context)
             .textTheme
             .labelMedium

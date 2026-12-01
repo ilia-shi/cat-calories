@@ -57,8 +57,6 @@ class _RestStopwatchState extends State<RestStopwatch> {
       child: Text(
         '${widget.label} ${formatStopwatch(elapsed)}',
         textAlign: widget.textAlign,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
         style: TextStyle(
           color: AppColors.of(context).textSecondary,
           fontFeatures: const [FontFeature.tabularFigures()],

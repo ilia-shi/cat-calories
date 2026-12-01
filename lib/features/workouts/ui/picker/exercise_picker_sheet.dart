@@ -124,8 +124,6 @@ class _ExercisePickerSheetState extends State<ExercisePickerSheet> {
                             subtitle: exercise.techniqueNote == null
                                 ? null
                                 : Text(exercise.techniqueNote!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                     style:
                                         TextStyle(color: colors.textSecondary)),
                             onTap: () => _pick(exercise),
