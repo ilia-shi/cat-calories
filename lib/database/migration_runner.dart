@@ -22,9 +22,10 @@ import 'package:cat_calories/database/migrations/v019_add_tracking_gaps.dart';
 import 'package:cat_calories/database/migrations/v020_add_day_metrics.dart';
 import 'package:cat_calories/database/migrations/v021_add_workouts.dart';
 import 'package:cat_calories/database/migrations/v022_add_muscle_load.dart';
+import 'package:cat_calories/database/migrations/v023_add_product_code.dart';
 
 class MigrationRunner {
-  static const currentVersion = 22;
+  static const currentVersion = 23;
 
   static final List<Migration> _migrations = [
     V002AddNutritionColumns(),
@@ -48,6 +49,7 @@ class MigrationRunner {
     V020AddDayMetrics(),
     V021AddWorkouts(),
     V022AddMuscleLoad(),
+    V023AddProductCode(),
   ];
 
   Future<void> onCreate(Database db, int version) async {

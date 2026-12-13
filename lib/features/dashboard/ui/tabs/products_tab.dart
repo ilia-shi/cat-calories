@@ -27,6 +27,12 @@ enum ProductDisplayMode {
 }
 
 /// Keys for SharedPreferences
+/// The title as the product list shows it: `#17 Cocoa` when the product has a code.
+String listedProductTitle(Product product) {
+  final code = product.code;
+  return code == null ? product.title : '#$code ${product.title}';
+}
+
 class _ProductPrefsKeys {
   static const String sortOrder = 'products_sort_order';
   static const String displayMode = 'products_display_mode';
@@ -855,7 +861,7 @@ class _ProductListItem extends StatelessWidget {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       title: Text(
-        product.title,
+        listedProductTitle(product),
         maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w500),
@@ -970,7 +976,7 @@ class _ProductGridItem extends StatelessWidget {
               const SizedBox(height: 6),
               Expanded(
                 child: Text(
-                  product.title,
+                  listedProductTitle(product),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(

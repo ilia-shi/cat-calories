@@ -2,6 +2,7 @@ import 'package:cat_calories/app/state/home_bloc.dart';
 import 'package:cat_calories/app/state/home_event.dart';
 import 'package:cat_calories/app/state/home_state.dart';
 import 'package:cat_calories/common/widgets/app_top_bar.dart';
+import 'package:cat_calories/features/products/ui/product_code_field.dart';
 import 'package:cat_calories_core/features/products/domain/product_category.dart';
 import 'package:cat_calories_core/features/products/domain/product.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,8 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
   late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   late final TextEditingController _barcodeController;
+  late final TextEditingController _codeController;
+  final _codeKey = GlobalKey<ProductCodeFieldState>();
   late final TextEditingController _caloriesController;
   late final TextEditingController _proteinController;
   late final TextEditingController _fatController;
@@ -48,6 +51,9 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
     _descriptionController = TextEditingController(text: product?.description ?? '');
     _barcodeController = TextEditingController(
       text: product?.barcode?.toString() ?? '',
+    );
+    _codeController = TextEditingController(
+      text: product?.code?.toString() ?? '',
     );
     _caloriesController = TextEditingController(
       text: product?.caloriesPer100g?.toString() ?? '',
@@ -78,6 +84,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
     _titleController.dispose();
     _descriptionController.dispose();
     _barcodeController.dispose();
+    _codeController.dispose();
     _caloriesController.dispose();
     _proteinController.dispose();
     _fatController.dispose();
@@ -111,7 +118,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
     return trimmed;
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) {
       return;
     }
@@ -120,6 +127,16 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
     }
 
     setState(() => _isSaving = true);
+    final codeField = _codeKey.currentState;
+    final codeFree = codeField == null || await codeField.check();
+    if (!mounted) {
+      return;
+    }
+    if (!codeFree) {
+      setState(() => _isSaving = false);
+      return;
+    }
+    final code = codeField?.code;
 
     if (widget.isEditing) {
       final newPrice = _parseDouble(_priceController.text.trim());
@@ -142,6 +159,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
         priceCurrency: _parseCurrency(_priceCurrencyController.text),
         priceUpdatedAt: priceChanged ? DateTime.now() : null,
       );
+      updatedProduct.code = code;
 
       context.read<HomeBloc>().add(UpdateProductEvent(updatedProduct));
     } else {
@@ -160,6 +178,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
         categoryId: _selectedCategoryId,
         pricePerPackage: _parseDouble(_priceController.text.trim()),
         priceCurrency: _parseCurrency(_priceCurrencyController.text),
+        code: code,
       ));
     }
 
@@ -217,6 +236,7 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
           final categories = state is HomeFetched
               ? state.productCategories
               : <ProductCategory>[];
+          final profile = state is HomeFetched ? state.activeProfile : null;
 
           return Form(
             key: _formKey,
@@ -224,6 +244,13 @@ class _AddEditProductScreenState extends State<AddEditProductScreen> {
               padding: const EdgeInsets.all(16),
               children: [
                 _buildBasicInfoSection(),
+                const SizedBox(height: 16),
+                ProductCodeField(
+                  key: _codeKey,
+                  controller: _codeController,
+                  profile: profile,
+                  productId: widget.product?.id,
+                ),
                 const SizedBox(height: 24),
                 _buildCategorySection(categories),
                 const SizedBox(height: 24),

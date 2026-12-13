@@ -357,6 +357,7 @@ class HomeBloc extends Bloc<AbstractHomeEvent, AbstractHomeState> {
         priceCurrency: event.priceCurrency,
         priceUpdatedAt:
             event.pricePerPackage == null ? null : DateTime.now(),
+        code: event.code,
       );
 
       await _applyPriceCurrencyDefaults(product);

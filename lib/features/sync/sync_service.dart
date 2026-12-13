@@ -338,6 +338,7 @@ class SyncService {
       'uses_count': p.usesCount,
       'last_used_at': p.lastUsedAt?.toUtc().toIso8601String(),
       'sort_order': p.sortOrder,
+      'code': p.code,
       'created_at': p.createdAt.toUtc().toIso8601String(),
       'updated_at': p.updatedAt.toUtc().toIso8601String(),
     };

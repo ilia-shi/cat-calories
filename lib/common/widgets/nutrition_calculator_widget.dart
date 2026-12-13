@@ -3,8 +3,10 @@ import 'package:cat_calories/common/theme/theme.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_field_display.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_keypad.dart';
+import 'package:cat_calories/common/widgets/calculator/product_code_lookup.dart';
 import 'package:cat_calories/common/widgets/scale/scale_status_row.dart';
 import 'package:cat_calories/common/widgets/scale/scale_weight_controller.dart';
+import 'package:cat_calories_core/features/products/domain/product.dart';
 import 'package:cat_calories_core/features/scale/domain/scale_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'mode_button.dart';
 
 enum NutritionField {
+  productCode,
   weight,
   calories,
   protein,
@@ -22,6 +25,8 @@ enum NutritionField {
 extension NutritionFieldExtension on NutritionField {
   String get label {
     switch (this) {
+      case NutritionField.productCode:
+        return 'ID';
       case NutritionField.weight:
         return 'Weight';
       case NutritionField.calories:
@@ -37,6 +42,8 @@ extension NutritionFieldExtension on NutritionField {
 
   String get unit {
     switch (this) {
+      case NutritionField.productCode:
+        return '';
       case NutritionField.weight:
         return 'g';
       case NutritionField.calories:
@@ -50,6 +57,8 @@ extension NutritionFieldExtension on NutritionField {
 
   String get shortLabel {
     switch (this) {
+      case NutritionField.productCode:
+        return '#';
       case NutritionField.weight:
         return 'W';
       case NutritionField.calories:
@@ -65,6 +74,8 @@ extension NutritionFieldExtension on NutritionField {
 
   IconData get icon {
     switch (this) {
+      case NutritionField.productCode:
+        return Icons.tag;
       case NutritionField.weight:
         return Icons.scale;
       case NutritionField.calories:
@@ -80,6 +91,8 @@ extension NutritionFieldExtension on NutritionField {
 
   Color get color {
     switch (this) {
+      case NutritionField.productCode:
+        return Colors.teal;
       case NutritionField.weight:
         return Colors.blueGrey;
       case NutritionField.calories:
@@ -116,12 +129,16 @@ class NutritionResult {
   final double? fatGrams;
   final double? carbGrams;
 
+  /// The product picked by its ID, unchanged since; null for typed values.
+  final Product? product;
+
   const NutritionResult({
     required this.weightGrams,
     required this.calories,
     this.proteinGrams,
     this.fatGrams,
     this.carbGrams,
+    this.product,
   });
 
   @override
@@ -160,6 +177,9 @@ class NutritionCalculatorWidget extends StatefulWidget {
   /// Defaults to the registered scale; tests pass a fake.
   final ScaleConnectionInterface? scaleConnection;
 
+  /// Shows the ID field, first in the `→` order, when given.
+  final ProductsByCode? findProductsByCode;
+
   const NutritionCalculatorWidget({
     Key? key,
     required this.onSubmit,
@@ -172,6 +192,7 @@ class NutritionCalculatorWidget extends StatefulWidget {
     this.initialFatPer100g,
     this.initialCarbsPer100g,
     this.scaleConnection,
+    this.findProductsByCode,
   }) : super(key: key);
 
   @override
@@ -187,10 +208,25 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
   late final ScaleWeightController _scale;
   bool _isSubmitting = false;
 
+  static const _per100gFields = [
+    NutritionField.calories,
+    NutritionField.protein,
+    NutritionField.fat,
+    NutritionField.carbs,
+  ];
+  ProductCodeLookup? _lookup;
+  Product? _picked;
+  String? _codeMessage;
+
+  /// The per-100 g fields as they were before a pick filled them, restored
+  /// when the typed ID stops matching.
+  Map<NutritionField, String>? _beforePick;
+
   @override
   void initState() {
     super.initState();
     _controllers = {
+      NutritionField.productCode: TextEditingController(),
       NutritionField.weight: TextEditingController(
         text: _formatInitial(widget.initialWeight),
       ),
@@ -229,6 +265,12 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
       _inputMode = widget.inputMode!;
     } else {
       _loadSavedCalcMode();
+    }
+
+    final find = widget.findProductsByCode;
+    if (find != null) {
+      _lookup = ProductCodeLookup(find);
+      _selectedField = NutritionField.productCode;
     }
 
     _scale = ScaleWeightController(
@@ -419,12 +461,97 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
       proteinGrams: proteinPer100g != null ? proteinPer100g * ratio : null,
       fatGrams: fatPer100g != null ? fatPer100g * ratio : null,
       carbGrams: carbsPer100g != null ? carbsPer100g * ratio : null,
+      product: _picked,
     );
   }
 
+  void _onCodeKey(String key) {
+    final controller = _controllers[NutritionField.productCode]!;
+    final text = controller.text;
+    setState(() {
+      switch (key) {
+        case 'C':
+          controller.text = '';
+          break;
+        case '⌫':
+          if (text.isNotEmpty) {
+            controller.text = text.substring(0, text.length - 1);
+          }
+          break;
+        case '→':
+          _moveToNextField();
+          break;
+        case '.':
+          break;
+        default:
+          if (text.length < 4) {
+            controller.text = text + key;
+          }
+      }
+    });
+    if (key != '→') {
+      _matchCode(controller.text);
+    }
+  }
+
+  Future<void> _matchCode(String text) async {
+    final match = await _lookup!.match(text);
+    if (match == null || !mounted) {
+      return;
+    }
+    setState(() {
+      _codeMessage = match.message;
+      final product = match.product;
+      if (product == null) {
+        _restoreBeforePick();
+        return;
+      }
+      _beforePick ??= {
+        for (final field in _per100gFields) field: _controllers[field]!.text,
+      };
+      _controllers[NutritionField.calories]!.text =
+          _formatInitial(product.caloriesPer100g);
+      _controllers[NutritionField.protein]!.text =
+          _formatInitial(product.proteinsPer100g);
+      _controllers[NutritionField.fat]!.text =
+          _formatInitial(product.fatsPer100g);
+      _controllers[NutritionField.carbs]!.text =
+          _formatInitial(product.carbsPer100g);
+      _picked = product;
+    });
+  }
+
+  void _restoreBeforePick() {
+    final before = _beforePick;
+    if (before != null) {
+      before.forEach((field, text) => _controllers[field]!.text = text);
+    }
+    _beforePick = null;
+    _picked = null;
+  }
+
+  /// Typed values no longer match the product, so the record must not carry
+  /// its link, cost or usage.
+  void _unlinkProduct() {
+    _lookup?.cancel();
+    _controllers[NutritionField.productCode]!.text = '';
+    _picked = null;
+    _codeMessage = null;
+    _beforePick = null;
+  }
+
   void _onKeyPress(String key) {
+    if (_selectedField == NutritionField.productCode) {
+      _onCodeKey(key);
+      return;
+    }
     if (_selectedField == NutritionField.weight && key != '→') {
       _scale.stopFollowing();
+    }
+    if (key != '→' &&
+        _per100gFields.contains(_selectedField) &&
+        _controllers[NutritionField.productCode]!.text.isNotEmpty) {
+      _unlinkProduct();
     }
     setState(() {
       _editedFields.add(_selectedField);
@@ -472,6 +599,7 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
   List<NutritionField> _getVisibleFields() {
     if (_inputMode == NutritionInputMode.enterCalories) {
       return [
+        if (_lookup != null) NutritionField.productCode,
         NutritionField.weight,
         NutritionField.calories,
         NutritionField.protein,
@@ -480,6 +608,7 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
       ];
     } else {
       return [
+        if (_lookup != null) NutritionField.productCode,
         NutritionField.weight,
         NutritionField.protein,
         NutritionField.fat,
@@ -551,6 +680,14 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
           const SizedBox(height: 8),
         ],
         _buildCurrentFieldDisplay(),
+        if (_lookup != null)
+          ProductCodeLine(
+            code: _controllers[NutritionField.productCode]!.text,
+            product: _picked,
+            message: _codeMessage,
+            onTap: () =>
+                setState(() => _selectedField = NutritionField.productCode),
+          ),
         ScaleStatusRow(controller: _scale),
         const SizedBox(height: 8),
         _buildSummaryPanel(isDarkMode),
@@ -600,13 +737,14 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
   Widget _buildCurrentFieldDisplay() {
     final controller = _currentController;
     final field = _selectedField;
-    final isPerHundredGrams = field != NutritionField.weight;
+    final isPerHundredGrams = _per100gFields.contains(field);
+    final empty = field == NutritionField.productCode ? '—' : '0';
 
     return CalculatorFieldDisplay(
       icon: field.icon,
       label: field.label,
       color: field.color,
-      value: controller.text.isEmpty ? '0' : controller.text,
+      value: controller.text.isEmpty ? empty : controller.text,
       unit: field.unit,
       labelTrailing: isPerHundredGrams
           ? Text(

@@ -52,6 +52,7 @@ final class CalorieExporter {
           'carbohydrates': product.carbsPer100g,
           'barcode': product.barcode,
           'uses_count': product.usesCount,
+          'code': product.code,
         }).toList(),
       if (wakingPeriods != null && wakingPeriods.isNotEmpty)
         'waking_periods': wakingPeriods.map((period) => {

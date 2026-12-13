@@ -210,6 +210,27 @@ class ProductRepository implements ProductRepositoryInterface {
     return Product.fromJson(result.first);
   }
 
+  @override
+  Future<List<Product>> findByCode(Profile profile, int code) async {
+    final result = await _db.query(
+      tableName,
+      where: 'profile_id = ? AND code = ?',
+      whereArgs: [profile.id!, code],
+      orderBy: 'title COLLATE NOCASE',
+    );
+    return result.map(Product.fromJson).toList();
+  }
+
+  @override
+  Future<int> nextFreeCode(Profile profile) async {
+    final result = await _db.rawQuery(
+      'SELECT MAX(code) AS max_code FROM $tableName WHERE profile_id = ?',
+      [profile.id!],
+    );
+    final max = result.first['max_code'] as int?;
+    return (max ?? 0) + 1;
+  }
+
   /// Insert a new product (generates UUID if not provided)
   Future<Product> insert(Product product) async {
     if (product.id == null || product.id!.isEmpty) {

@@ -210,6 +210,7 @@ class CreateProductEvent extends AbstractHomeEvent {
   final String? categoryId;
   final double? pricePerPackage;
   final String? priceCurrency;
+  final int? code;
 
   CreateProductEvent({
     required this.title,
@@ -223,6 +224,7 @@ class CreateProductEvent extends AbstractHomeEvent {
     this.categoryId,
     this.pricePerPackage,
     this.priceCurrency,
+    this.code,
   });
 }
 

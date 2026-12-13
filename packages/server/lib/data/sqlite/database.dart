@@ -150,6 +150,7 @@ void _migrate(Database db) {
   _addColumnIfMissing(db, 'products', 'price_per_package', 'REAL');
   _addColumnIfMissing(db, 'products', 'price_currency', 'TEXT');
   _addColumnIfMissing(db, 'products', 'price_updated_at', 'INTEGER');
+  _addColumnIfMissing(db, 'products', 'code', 'INTEGER');
   _addColumnIfMissing(db, 'profiles', 'default_currency', 'TEXT');
 }
 

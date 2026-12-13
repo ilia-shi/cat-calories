@@ -3,6 +3,8 @@ import 'package:cat_calories/common/theme/theme.dart';
 import 'package:cat_calories/common/utils/expression_executor.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_keypad.dart';
+import 'package:cat_calories/common/widgets/calculator/product_code_lookup.dart';
+import 'package:cat_calories_core/features/products/domain/product.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_sheet.dart';
 import 'package:cat_calories/common/widgets/mode_button.dart';
 import 'package:cat_calories/common/widgets/nutrition_calculator_widget.dart';
@@ -95,6 +97,9 @@ class CalorieCalculatorResult {
   /// reads the already-evaluated [calories].
   final String? expression;
 
+  /// The product picked by its ID; the caller saves it as eating the product.
+  final Product? product;
+
   const CalorieCalculatorResult({
     required this.calories,
     this.weightGrams,
@@ -102,6 +107,7 @@ class CalorieCalculatorResult {
     this.fatGrams,
     this.carbGrams,
     this.expression,
+    this.product,
   });
 }
 
@@ -134,6 +140,9 @@ class CalorieCalculatorSheet extends StatefulWidget {
   /// Defaults to the registered scale; tests pass a fake.
   final ScaleConnectionInterface? scaleConnection;
 
+  /// Shows the ID field in the nutrition modes when given.
+  final ProductsByCode? findProductsByCode;
+
   const CalorieCalculatorSheet({
     Key? key,
     required this.onSubmit,
@@ -147,6 +156,7 @@ class CalorieCalculatorSheet extends StatefulWidget {
     this.initialFatGrams,
     this.initialCarbGrams,
     this.scaleConnection,
+    this.findProductsByCode,
   }) : super(key: key);
 
   @override
@@ -269,6 +279,7 @@ class _CalorieCalculatorSheetState extends State<CalorieCalculatorSheet> {
       proteinGrams: result.proteinGrams,
       fatGrams: result.fatGrams,
       carbGrams: result.carbGrams,
+      product: result.product,
     ));
   }
 
@@ -348,6 +359,7 @@ class _CalorieCalculatorSheetState extends State<CalorieCalculatorSheet> {
       initialFatPer100g: _per100g(widget.initialFatGrams),
       initialCarbsPer100g: _per100g(widget.initialCarbGrams),
       scaleConnection: widget.scaleConnection,
+      findProductsByCode: widget.findProductsByCode,
     );
   }
 }

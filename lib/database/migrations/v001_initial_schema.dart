@@ -2,6 +2,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:cat_calories/database/migrations/migration.dart';
 import 'package:cat_calories/database/migrations/v021_add_workouts.dart';
 import 'package:cat_calories/database/migrations/v022_add_muscle_load.dart';
+import 'package:cat_calories/database/migrations/v023_add_product_code.dart';
 
 class V001InitialSchema extends Migration {
   @override
@@ -166,6 +167,7 @@ class V001InitialSchema extends Migration {
     for (final statement in [
       ...V021AddWorkouts.statements,
       ...V022AddMuscleLoad.statements,
+      ...V023AddProductCode.statements,
     ]) {
       await db.execute(statement);
     }

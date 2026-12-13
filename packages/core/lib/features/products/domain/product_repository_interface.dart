@@ -46,6 +46,13 @@ abstract interface class ProductRepositoryInterface {
       });
   Future<Product?> find(String id);
   Future<Product?> findByBarcode(Profile profile, String barcode);
+
+  /// All products of [profile] with [code]: more than one means a duplicate
+  /// that arrived through sync, which callers must show rather than resolve.
+  Future<List<Product>> findByCode(Profile profile, int code);
+
+  /// The profile's highest code plus one, or 1 when no product has a code.
+  Future<int> nextFreeCode(Profile profile);
   Future<Product> insert(Product product);
   Future<int> delete(Product product);
   Future<Product> update(Product product);

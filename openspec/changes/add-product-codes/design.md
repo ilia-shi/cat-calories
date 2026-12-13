@@ -52,7 +52,7 @@ instead of picking one product at random.
 
 ### Product form
 
-`_edit_product_form.dart` gets a "Code" field, numeric, empty by default, with the hint
+`AddEditProductScreen`, the form the Products tab opens, gets a "Code" field (`ProductCodeField`; the legacy `_edit_product_form.dart` is left alone), numeric, empty by default, with the hint
 "Next free: 18" from `nextFreeCode`. The user can type any free number or leave it
 empty, and can change or clear it later.
 
@@ -66,8 +66,10 @@ empty, and can change or clear it later.
 first field, shown only when the sheet receives a product lookup. Input goes through
 `CalculatorKeypad` like the other fields; the `→` key moves from ID to Weight.
 
-`CalorieCalculatorSheet` gets an optional `ProductRepositoryInterface? productLookup`
-and `Profile? profile`. Only `CalorieInputBottomSheetV2` passes them, so the ID field
+`CalorieCalculatorSheet` gets an optional `ProductsByCode? findProductsByCode`, a
+function from a code to the active profile's products with it, rather than a repository
+and a profile: the sheet needs nothing else from either, and tests pass a list. Only
+`CalorieInputBottomSheetV2` passes it, so the ID field
 appears only from "+" on the dashboard. `common/widgets` keeps importing only `core`.
 
 The field matches as the user types, with no extra key:
@@ -81,6 +83,11 @@ The field matches as the user types, with no extra key:
 
 A product without a value for a per-100 g field leaves that field empty for the user to
 fill.
+
+The sheet opens on the ID field when it has a lookup, since the scale fills the weight.
+The field takes at most 4 digits. When a typed ID stops matching (17 picked Cocoa, then
+179 matches nothing), the per-100 g fields go back to what they held before the pick,
+so the values of a product that is no longer named do not stay behind.
 
 ### Editing after the pick unlinks
 

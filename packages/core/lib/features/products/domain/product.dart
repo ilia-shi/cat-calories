@@ -34,6 +34,11 @@ final class Product {
   /// Last used timestamp for sorting by recency
   DateTime? lastUsedAt;
 
+  /// Short number (1–9999) the user types to pick the product on a keypad.
+  /// Unique per profile, checked by the form rather than by the database:
+  /// two devices editing offline can still end up with the same code.
+  int? code;
+
   Product({
     required this.id,
     required this.title,
@@ -54,6 +59,7 @@ final class Product {
     this.pricePerPackage,
     this.priceCurrency,
     this.priceUpdatedAt,
+    this.code,
   });
 
   factory Product.fromJson(Map<String, dynamic> json) => Product(
@@ -89,6 +95,7 @@ final class Product {
         ? DateTime.fromMillisecondsSinceEpoch(
         _parseInt(json['price_updated_at']) ?? 0)
         : null,
+    code: _parseInt(json['code']),
   );
 
   /// Helper to parse int from various types
@@ -147,6 +154,7 @@ final class Product {
     'price_per_package': pricePerPackage,
     'price_currency': priceCurrency,
     'price_updated_at': priceUpdatedAt?.millisecondsSinceEpoch,
+    'code': code,
   };
 
   /// Calculate calories for a given weight in grams
@@ -225,6 +233,7 @@ final class Product {
     double? pricePerPackage,
     String? priceCurrency,
     DateTime? priceUpdatedAt,
+    int? code,
   }) {
     return Product(
       id: id ?? this.id,
@@ -246,6 +255,7 @@ final class Product {
       pricePerPackage: pricePerPackage ?? this.pricePerPackage,
       priceCurrency: priceCurrency ?? this.priceCurrency,
       priceUpdatedAt: priceUpdatedAt ?? this.priceUpdatedAt,
+      code: code ?? this.code,
     );
   }
 }
