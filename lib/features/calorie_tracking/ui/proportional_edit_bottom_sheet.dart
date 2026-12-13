@@ -5,6 +5,9 @@ import 'package:cat_calories/common/widgets/calculator/calculator_field_display.
 import 'package:cat_calories/common/widgets/calculator/calculator_keypad.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_sheet.dart';
 import 'package:cat_calories/common/widgets/macro_chips.dart';
+import 'package:cat_calories/common/widgets/scale/scale_status_row.dart';
+import 'package:cat_calories/common/widgets/scale/scale_weight_controller.dart';
+import 'package:cat_calories_core/features/scale/domain/scale_connection.dart';
 import 'package:flutter/material.dart';
 
 class ProportionalEditResult {
@@ -27,10 +30,14 @@ class ProportionalEditBottomSheet extends StatefulWidget {
   final CalorieRecord item;
   final void Function(ProportionalEditResult result) onSave;
 
+  /// Defaults to the registered scale; tests pass a fake.
+  final ScaleConnectionInterface? scaleConnection;
+
   const ProportionalEditBottomSheet({
     Key? key,
     required this.item,
     required this.onSave,
+    this.scaleConnection,
   }) : super(key: key);
 
   @override
@@ -41,6 +48,30 @@ class ProportionalEditBottomSheet extends StatefulWidget {
 class _ProportionalEditBottomSheetState
     extends State<ProportionalEditBottomSheet> {
   String _weightText = '';
+  late final ScaleWeightController _scale;
+  bool _isSubmitting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scale = ScaleWeightController(
+      connection: widget.scaleConnection,
+      onWeight: _onScaleWeight,
+    )..attach();
+  }
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    super.dispose();
+  }
+
+  void _onScaleWeight(double grams) {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _weightText = grams.toStringAsFixed(1));
+  }
 
   double get _originalWeight => widget.item.weightGrams ?? 0;
   double get _originalCalories => widget.item.value;
@@ -83,6 +114,7 @@ class _ProportionalEditBottomSheetState
   }
 
   void _onKeyPress(String key) {
+    _scale.stopFollowing();
     setState(() {
       switch (key) {
         case 'C':
@@ -104,9 +136,23 @@ class _ProportionalEditBottomSheetState
     });
   }
 
-  void _onSubmit() {
-    if (!_isValid) {
+  // No tare after saving: a whole portion stands on the scale here, and taring
+  // with it on would make the next sheet read its weight once it is lifted.
+  Future<void> _onSubmit() async {
+    if (!_isValid || _isSubmitting) {
       return;
+    }
+    setState(() => _isSubmitting = true);
+    final save = await _scale.weightForSave();
+    if (!mounted) {
+      return;
+    }
+    if (!save.settled) {
+      setState(() => _isSubmitting = false);
+      return;
+    }
+    if (save.grams != null) {
+      _weightText = save.grams!.toStringAsFixed(1);
     }
     widget.onSave(ProportionalEditResult(
       weightGrams: _newWeight!,
@@ -126,6 +172,7 @@ class _ProportionalEditBottomSheetState
       children: [
         const SizedBox(height: 12),
         _buildWeightInput(appColors),
+        ScaleStatusRow(controller: _scale),
         const SizedBox(height: 8),
         _buildComparison(appColors),
         const SizedBox(height: 8),

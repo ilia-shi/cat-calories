@@ -3,7 +3,10 @@ import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_field_display.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_keypad.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_sheet.dart';
+import 'package:cat_calories/common/widgets/scale/scale_status_row.dart';
+import 'package:cat_calories/common/widgets/scale/scale_weight_controller.dart';
 import 'package:cat_calories_core/features/products/domain/product.dart';
+import 'package:cat_calories_core/features/scale/domain/scale_connection.dart';
 import 'package:flutter/material.dart';
 
 /// Result from the product weight input dialog
@@ -34,11 +37,15 @@ class ProductWeightInputSheet extends StatefulWidget {
   /// the eating flow; cooking passes its own verb.
   final String entirePackageLabel;
 
+  /// Defaults to the registered scale; tests pass a fake.
+  final ScaleConnectionInterface? scaleConnection;
+
   const ProductWeightInputSheet({
     Key? key,
     required this.product,
     required this.onSubmit,
     this.entirePackageLabel = 'Eat entire package',
+    this.scaleConnection,
   }) : super(key: key);
 
   @override
@@ -48,18 +55,31 @@ class ProductWeightInputSheet extends StatefulWidget {
 
 class _ProductWeightInputSheetState extends State<ProductWeightInputSheet> {
   late final TextEditingController _controller;
+  late final ScaleWeightController _scale;
   bool _isSubmitting = false;
 
   @override
   void initState() {
     super.initState();
     _controller = TextEditingController(text: '');
+    _scale = ScaleWeightController(
+      connection: widget.scaleConnection,
+      onWeight: _onScaleWeight,
+    )..attach();
   }
 
   @override
   void dispose() {
+    _scale.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _onScaleWeight(double grams) {
+    if (!mounted) {
+      return;
+    }
+    setState(() => _controller.text = grams.toStringAsFixed(1));
   }
 
   double? get _currentWeight {
@@ -76,6 +96,7 @@ class _ProductWeightInputSheetState extends State<ProductWeightInputSheet> {
   }
 
   void _onKeyPress(String key) {
+    _scale.stopFollowing();
     final currentText = _controller.text;
 
     if (key == 'C') {
@@ -99,14 +120,23 @@ class _ProductWeightInputSheetState extends State<ProductWeightInputSheet> {
     setState(() {});
   }
 
-  void _onSubmit() {
+  Future<void> _onSubmit() async {
     if (!_isValidInput || _isSubmitting) {
       return;
     }
 
     setState(() => _isSubmitting = true);
 
-    final weight = _currentWeight!;
+    final save = await _scale.weightForSave();
+    if (!mounted) {
+      return;
+    }
+    if (!save.settled) {
+      setState(() => _isSubmitting = false);
+      return;
+    }
+
+    final weight = save.grams ?? _currentWeight!;
     final result = ProductWeightResult(
       weightGrams: weight,
       calories: widget.product.calculateCalories(weight) ?? 0,
@@ -116,7 +146,16 @@ class _ProductWeightInputSheetState extends State<ProductWeightInputSheet> {
       isEntirePackage: false,
     );
 
+    final messenger = ScaffoldMessenger.maybeOf(context);
     widget.onSubmit(result);
+    if (save.fromScale) {
+      final tared = await _scale.tareAfterSave();
+      if (!tared) {
+        messenger?.showSnackBar(
+          const SnackBar(content: Text(ScaleWeightController.notTaredMessage)),
+        );
+      }
+    }
   }
 
   void _onEatEntirePackage() {
@@ -148,6 +187,7 @@ class _ProductWeightInputSheetState extends State<ProductWeightInputSheet> {
       children: [
         const SizedBox(height: 8),
         _buildWeightDisplay(),
+        ScaleStatusRow(controller: _scale),
         const SizedBox(height: 8),
         _buildNutritionSummary(),
         if (widget.product.hasPackageWeight) ...[

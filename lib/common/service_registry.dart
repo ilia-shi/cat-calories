@@ -41,6 +41,10 @@ import 'package:cat_calories/features/sync/syncer.dart';
 import 'package:cat_calories/features/sync/sync_service.dart';
 import 'package:cat_calories/features/embedded_server/embedded_server_service.dart';
 import 'package:cat_calories_core/features/sync/sync_adapter.dart';
+import 'package:cat_calories/features/scale/data/bookoo_scale_connection.dart';
+import 'package:cat_calories/features/scale/data/scale_ble_transport.dart';
+import 'package:cat_calories/features/scale/data/scale_pairing_store.dart';
+import 'package:cat_calories_core/features/scale/domain/scale_connection.dart';
 
 void registerServices() {
   locator.registerLazySingleton<DatabaseClient>(() => AppDatabase.instance);
@@ -84,6 +88,15 @@ void registerServices() {
     () => AuthCredentialsRepository(locator.get<DatabaseClient>()),
   );
   locator.registerLazySingleton<AuthClient>(() => AuthClient());
+  locator.registerLazySingleton<BookooScaleConnection>(
+    () => BookooScaleConnection(
+      transport: UniversalBleScaleTransport(),
+      store: SharedPreferencesScalePairingStore(),
+    ),
+  );
+  locator.registerLazySingleton<ScaleConnectionInterface>(
+    () => locator.get<BookooScaleConnection>(),
+  );
   locator.registerLazySingleton<LlmExportService>(
     () => LlmExportService(
       locator.get<CalorieRecordRepositoryInterface>(),

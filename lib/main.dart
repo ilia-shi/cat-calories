@@ -9,6 +9,7 @@ import 'package:cat_calories/common/locator.dart';
 import 'package:cat_calories/common/service_registry.dart';
 import 'package:cat_calories/features/sync/sync_service.dart';
 import 'package:cat_calories/features/embedded_server/embedded_server_service.dart';
+import 'package:cat_calories/features/scale/data/bookoo_scale_connection.dart';
 import 'package:cat_calories/common/theme/theme.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
@@ -82,6 +83,7 @@ class _AppState extends State<App> with WidgetsBindingObserver {
     print('[BOOT] _AppState.initState()');
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    locator.get<BookooScaleConnection>().start();
   }
 
   @override
@@ -94,8 +96,10 @@ class _AppState extends State<App> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       locator.get<EmbeddedServerService>().screenEnergy.restoreBrightness();
+      locator.get<BookooScaleConnection>().start();
     }
     if (state == AppLifecycleState.paused) {
+      locator.get<BookooScaleConnection>().stop();
       // Fire-and-forget: best-effort rewrite of the LLM log in the synced
       // folder; must not delay or break backgrounding.
       locator.get<LlmExportService>().autoExportIfEnabled();

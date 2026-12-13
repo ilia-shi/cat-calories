@@ -5,6 +5,7 @@
 list(APPEND FLUTTER_PLUGIN_LIST
   connectivity_plus
   share_plus
+  universal_ble
   url_launcher_windows
 )
 

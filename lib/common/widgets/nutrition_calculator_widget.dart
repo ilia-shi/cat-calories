@@ -3,6 +3,9 @@ import 'package:cat_calories/common/theme/theme.dart';
 import 'package:cat_calories/common/widgets/app_card.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_field_display.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_keypad.dart';
+import 'package:cat_calories/common/widgets/scale/scale_status_row.dart';
+import 'package:cat_calories/common/widgets/scale/scale_weight_controller.dart';
+import 'package:cat_calories_core/features/scale/domain/scale_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -154,6 +157,9 @@ class NutritionCalculatorWidget extends StatefulWidget {
   final double? initialFatPer100g;
   final double? initialCarbsPer100g;
 
+  /// Defaults to the registered scale; tests pass a fake.
+  final ScaleConnectionInterface? scaleConnection;
+
   const NutritionCalculatorWidget({
     Key? key,
     required this.onSubmit,
@@ -165,6 +171,7 @@ class NutritionCalculatorWidget extends StatefulWidget {
     this.initialProteinPer100g,
     this.initialFatPer100g,
     this.initialCarbsPer100g,
+    this.scaleConnection,
   }) : super(key: key);
 
   @override
@@ -177,6 +184,8 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
   NutritionField _selectedField = NutritionField.weight;
   late final Map<NutritionField, TextEditingController> _controllers;
   final Set<NutritionField> _editedFields = {};
+  late final ScaleWeightController _scale;
+  bool _isSubmitting = false;
 
   @override
   void initState() {
@@ -221,6 +230,21 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
     } else {
       _loadSavedCalcMode();
     }
+
+    _scale = ScaleWeightController(
+      connection: widget.scaleConnection,
+      onWeight: _onScaleWeight,
+    )..attach(takeCurrentReading: widget.initialWeight == null);
+  }
+
+  void _onScaleWeight(double grams) {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      _controllers[NutritionField.weight]!.text = grams.toStringAsFixed(1);
+      _editedFields.add(NutritionField.weight);
+    });
   }
 
   @override
@@ -292,6 +316,7 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
 
   @override
   void dispose() {
+    _scale.dispose();
     for (final controller in _controllers.values) {
       controller.dispose();
     }
@@ -398,6 +423,9 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
   }
 
   void _onKeyPress(String key) {
+    if (_selectedField == NutritionField.weight && key != '→') {
+      _scale.stopFollowing();
+    }
     setState(() {
       _editedFields.add(_selectedField);
 
@@ -460,7 +488,10 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
     }
   }
 
-  void _onSubmit() {
+  Future<void> _onSubmit() async {
+    if (_isSubmitting) {
+      return;
+    }
     if (!_isValidInput()) {
       final message = _getValidationMessage();
       if (message != null) {
@@ -475,9 +506,36 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
       return;
     }
 
+    setState(() => _isSubmitting = true);
+    final save = await _scale.weightForSave();
+    if (!mounted) {
+      return;
+    }
+    if (!save.settled) {
+      setState(() => _isSubmitting = false);
+      return;
+    }
+    if (save.grams != null) {
+      _controllers[NutritionField.weight]!.text = save.grams!.toStringAsFixed(1);
+    }
+
     final result = _calculateResult();
-    if (result != null) {
-      widget.onSubmit(result);
+    if (result == null) {
+      setState(() => _isSubmitting = false);
+      return;
+    }
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    widget.onSubmit(result);
+    if (save.fromScale) {
+      final tared = await _scale.tareAfterSave();
+      if (!tared) {
+        messenger?.showSnackBar(
+          const SnackBar(content: Text(ScaleWeightController.notTaredMessage)),
+        );
+      }
+    }
+    if (mounted) {
+      setState(() => _isSubmitting = false);
     }
   }
 
@@ -493,6 +551,7 @@ class _NutritionCalculatorWidgetState extends State<NutritionCalculatorWidget> {
           const SizedBox(height: 8),
         ],
         _buildCurrentFieldDisplay(),
+        ScaleStatusRow(controller: _scale),
         const SizedBox(height: 8),
         _buildSummaryPanel(isDarkMode),
         const SizedBox(height: 8),

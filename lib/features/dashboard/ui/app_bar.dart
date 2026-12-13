@@ -22,6 +22,7 @@ import 'package:cat_calories/features/workouts/ui/workouts_screen.dart';
 import 'package:cat_calories/features/metrics/ui/day_metrics_screen.dart';
 import 'package:cat_calories/features/products/ui/categories_screen.dart';
 import 'package:cat_calories/features/products/ui/create_product_screen.dart';
+import 'package:cat_calories/features/scale/ui/scale_pairing_screen.dart';
 import 'package:cat_calories/features/sync/syncer.dart';
 import 'package:cat_calories/features/sync/ui/servers_screen.dart';
 import 'package:cat_calories/features/waking_periods/ui/waking_periods_screen.dart';
@@ -138,6 +139,13 @@ class _HomeToolbar extends StatelessWidget {
         ),
       ),
       const PopupMenuItem<String>(
+        value: 'scale',
+        child: ListTile(
+          leading: Icon(Icons.scale_outlined),
+          title: Text('Scale'),
+        ),
+      ),
+      const PopupMenuItem<String>(
         value: 'muscles',
         child: ListTile(
           leading: Icon(Icons.accessibility_new_outlined),
@@ -185,6 +193,7 @@ class _HomeToolbar extends StatelessWidget {
       'metrics': () => const DayMetricsScreen(),
       'workouts': () => const WorkoutsScreen(),
       'muscles': () => const MusclesScreen(),
+      'scale': () => const ScalePairingScreen(),
       'data_transfer': () => const DataTransferScreen(),
       'periods': () => WakingPeriodsScreen(),
       'categories': () => const ProductCategoriesScreen(),

@@ -6,6 +6,7 @@ import 'package:cat_calories/common/widgets/calculator/calculator_keypad.dart';
 import 'package:cat_calories/common/widgets/calculator/calculator_sheet.dart';
 import 'package:cat_calories/common/widgets/mode_button.dart';
 import 'package:cat_calories/common/widgets/nutrition_calculator_widget.dart';
+import 'package:cat_calories_core/features/scale/domain/scale_connection.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -130,6 +131,9 @@ class CalorieCalculatorSheet extends StatefulWidget {
   final double? initialFatGrams;
   final double? initialCarbGrams;
 
+  /// Defaults to the registered scale; tests pass a fake.
+  final ScaleConnectionInterface? scaleConnection;
+
   const CalorieCalculatorSheet({
     Key? key,
     required this.onSubmit,
@@ -142,6 +146,7 @@ class CalorieCalculatorSheet extends StatefulWidget {
     this.initialProteinGrams,
     this.initialFatGrams,
     this.initialCarbGrams,
+    this.scaleConnection,
   }) : super(key: key);
 
   @override
@@ -342,6 +347,7 @@ class _CalorieCalculatorSheetState extends State<CalorieCalculatorSheet> {
       initialProteinPer100g: _per100g(widget.initialProteinGrams),
       initialFatPer100g: _per100g(widget.initialFatGrams),
       initialCarbsPer100g: _per100g(widget.initialCarbGrams),
+      scaleConnection: widget.scaleConnection,
     );
   }
 }

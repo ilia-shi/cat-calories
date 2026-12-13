@@ -12,6 +12,8 @@ abstract class Locator {
     T Function() factory, {
     String? instanceName,
   });
+
+  bool isRegistered<T extends Object>({String? instanceName});
 }
 
 final class GetItLocator extends Locator {
@@ -31,6 +33,11 @@ final class GetItLocator extends Locator {
     String? instanceName,
   }) {
     GetIt.instance.registerLazySingleton<T>(factory, instanceName: instanceName);
+  }
+
+  @override
+  bool isRegistered<T extends Object>({String? instanceName}) {
+    return GetIt.instance.isRegistered<T>(instanceName: instanceName);
   }
 }
 

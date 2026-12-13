@@ -28,6 +28,7 @@ dependencies:
   connectivity_plus: ^6.1.1
   file_picker: ^11.0.2
   path_drawing: ^1.0.1
+  universal_ble: 2.0.1
 
 dev_dependencies:
   flutter_test:
