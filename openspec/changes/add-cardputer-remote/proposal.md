@@ -36,9 +36,9 @@ started from M5Launcher.
 
 ### Modified Capabilities
 
-None. `kitchen-scale` and `product-codes` are still changes in progress
-(`add-themis-mini-scale`, `add-product-codes`); this change depends on both being
-applied first.
+None. It builds on `kitchen-scale` (in `openspec/specs/`) without changing its
+requirements, and on `product-codes`, still in progress as `add-product-codes`, which
+must be applied first.
 
 ## Impact
 
