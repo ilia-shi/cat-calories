@@ -36,9 +36,8 @@ started from M5Launcher.
 
 ### Modified Capabilities
 
-None. It builds on `kitchen-scale` (in `openspec/specs/`) without changing its
-requirements, and on `product-codes`, still in progress as `add-product-codes`, which
-must be applied first.
+None. It builds on `kitchen-scale` and `product-codes` (both in `openspec/specs/`)
+without changing their requirements.
 
 ## Impact
 
